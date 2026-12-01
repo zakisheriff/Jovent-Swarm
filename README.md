@@ -9,6 +9,7 @@
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Antigravity](https://img.shields.io/badge/Antigravity-Works%20Best-0071e3?style=for-the-badge&logo=google&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-Skill-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
 ![Codex](https://img.shields.io/badge/Codex-Skill-412991?style=for-the-badge&logo=openai&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
@@ -147,12 +148,12 @@ Jovent-Swarm/                      # The repo IS the skill
 ### Prerequisites
 
 - **Python** (v3.10+): no packages required
-- **Claude Code** or **Codex**
+- **Antigravity** (**works best** — native `/swarm` board), **Claude Code**, **Codex**, or any coding agent with shell access
 - Optional: `pip install pypdf` (or `brew install poppler`) for PDF resumes
 
 ### 1. Easiest: Let Your AI Agent Install It
 
-Paste this into Claude Code, Codex, Antigravity, Cursor or any agent with shell access (or copy it from [joventswarm.theatom.lk](https://joventswarm.theatom.lk)):
+Works best with **Antigravity**. Paste this into Antigravity, Claude Code, Codex, Cursor or any agent with shell access (or copy it from [joventswarm.theatom.lk](https://joventswarm.theatom.lk)):
 
 ```
 Install the Jovent Swarm skill from https://github.com/zakisheriff/Jovent-Swarm and find me jobs.
