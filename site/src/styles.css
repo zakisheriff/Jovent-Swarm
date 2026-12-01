@@ -49,7 +49,8 @@ h1 {
   display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: nowrap;
 }
 .actions .copy { color: #1a1205; font-weight: 600; }
-.actions button, .actions a { font-family: var(--mono); white-space: nowrap; }
+.actions button, .actions a { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.actions svg { width: 14px; height: 14px; }
 
 .agents {
   margin-top: clamp(14px, 2.4vh, 20px);
@@ -58,8 +59,8 @@ h1 {
 }
 
 @media (max-width: 480px) {
-  .actions { flex-wrap: wrap; }
-  .actions .copy { width: 100%; justify-content: center; }
+  .actions { gap: 8px; }
+  .actions button, .actions a { font-size: 12px; }
   .agents { white-space: normal; }
 }
 @media (max-height: 560px) { .agents { display: none; } }

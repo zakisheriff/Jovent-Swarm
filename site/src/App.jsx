@@ -58,13 +58,13 @@ export default function App() {
         </p>
 
         <div className="actions">
-          <GlassButton variant="filled" tint="#f6c445" size="lg" icon={<CopyIcon />} onClick={copy} className="copy">
+          <GlassButton variant="filled" tint="#f6c445" size="sm" icon={<CopyIcon />} onClick={copy} className="copy">
             {copied ? "Copied — paste it in your agent" : "Copy agent prompt"}
           </GlassButton>
-          <GlassButton variant="glass" size="lg" icon={<DownloadIcon />} href={`${REPO}/archive/refs/heads/main.zip`}>
+          <GlassButton variant="glass" size="sm" icon={<DownloadIcon />} href={`${REPO}/archive/refs/heads/main.zip`}>
             Download
           </GlassButton>
-          <GlassButton variant="glass" size="lg" icon={<GitHubIcon />} href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub" />
+          <GlassButton variant="glass" size="sm" icon={<GitHubIcon />} href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub" />
         </div>
 
         <p className="agents">Claude Code · Codex · Antigravity · Cursor · any coding agent</p>
