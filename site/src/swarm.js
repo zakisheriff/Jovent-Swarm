@@ -238,9 +238,9 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     const t = c.applied, ease = t * t * (3 - 2 * t);
     const cw = m.wBase + (m.w - m.wBase) * ease;  // card widens as the APPLIED badge appears
     roundRect(0, 0, cw, c.h, l.radius);
-    ctx.fillStyle = "#17140f"; ctx.fill();
+    ctx.fillStyle = "#000000"; ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = c.applied > 0 ? `rgba(126,224,161,${0.35 + c.applied * 0.65})` : "rgba(244,239,230,0.16)";
+    ctx.strokeStyle = c.applied > 0 ? `rgba(126,224,161,${0.35 + c.applied * 0.65})` : "rgba(255,255,255,0.16)";
     ctx.stroke();
     // row 1: icon centred on the title line
     const r1 = l.pad + l.row / 2, r2 = r1 + l.row;
