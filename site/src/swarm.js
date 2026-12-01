@@ -128,7 +128,7 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
   function wanderTarget() {
     for (let i = 0; i < 30; i++) {
       const x = rand(20, W - 20), y = rand(20, H - 20);
-      if (!insideHive(x, y, 30)) return { x, y };
+      if (!insideHive(x, y, 70)) return { x, y };
     }
     return { x: rand(20, W - 20), y: rand(20, 60) };
   }
@@ -168,40 +168,52 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
   }
 
   function step(b, now) {
-    // pick work
+    // pick work, or a new wander target when arrived / bored (no hovering in place)
     if (b.state === "wander") {
       const open = cards.filter(c => c.state === "open" && c.alpha > 0.6);
       if (open.length && Math.random() < 0.02) {
         const c = open.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
-        c.state = "claimed"; c.bee = b; b.card = c; b.state = "toCard";
-      } else if (Math.hypot(b.t.x - b.x, b.t.y - b.y) < 30) b.t = wanderTarget();
+        c.state = "claimed"; c.bee = b; b.card = c; b.state = "toCard"; b.since = now;
+      } else if (Math.hypot(b.t.x - b.x, b.t.y - b.y) < 40 || now - (b.since || 0) > 7000) {
+        b.t = wanderTarget(); b.since = now;
+      }
     }
     let tx = b.t.x, ty = b.t.y, sp = b.speed;
     if (b.state === "toCard") {
-      tx = b.card.x + b.card.w / 2; ty = b.card.y - 6; sp = b.speed * 1.35;
-      if (Math.hypot(tx - b.x, ty - b.y) < 10) { b.state = "carry"; b.card.state = "carried"; b.from = { x: b.x, y: b.y }; b.dest = nearestHivePoint(b.x, b.y); }
+      tx = b.card.x + b.card.w / 2; ty = b.card.y - BH / 2; sp = b.speed * 1.35;
+      if (Math.hypot(tx - b.x, ty - b.y) < 18) {
+        b.state = "carry"; b.card.state = "carried"; b.from = { x: b.x, y: b.y }; b.dest = nearestHivePoint(b.x, b.y);
+      } else if (now - b.since > 9000) {  // give up instead of circling forever
+        b.card.state = "open"; b.card.bee = null; b.card = null; b.state = "wander"; b.t = wanderTarget(); b.since = now;
+        tx = b.t.x; ty = b.t.y;
+      }
     } else if (b.state === "carry") {
       tx = b.dest.x; ty = b.dest.y; sp = b.speed * 1.05;
       const total = Math.hypot(b.dest.x - b.from.x, b.dest.y - b.from.y) || 1;
       const left = Math.hypot(tx - b.x, ty - b.y);
       if (left / total < 0.5) b.card.applied = Math.min(1, b.card.applied + 0.06);
-      if (left < 12) {
+      if (left < 16) {
         burst(b.x, b.y + 10);
-        b.card.state = "done"; b.card = null; b.state = "wander"; b.t = wanderTarget();
+        b.card.state = "done"; b.card = null; b.state = "wander"; b.t = wanderTarget(); b.since = now;
       }
     }
     // keep wandering bees off the text
-    if (b.state !== "carry" && insideHive(b.x, b.y, 18)) {
+    if (b.state === "wander" && insideHive(b.x, b.y, 18)) {
       const cx = hive.x + hive.w / 2, cy = hive.y + hive.h / 2;
       const ox = b.x - cx, oy = b.y - cy, od = Math.hypot(ox, oy) || 1;
-      b.vx += (ox / od) * 0.5; b.vy += (oy / od) * 0.5;
+      b.vx += (ox / od) * 0.35; b.vy += (oy / od) * 0.35;
     }
-    // steer
+    // steer with arrival: slow down near the target so bees land instead of orbiting
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1;
-    b.vx += (dx / d * sp - b.vx) * 0.06;
-    b.vy += (dy / d * sp - b.vy) * 0.06;
-    b.x += b.vx; b.y += b.vy + Math.sin(now / 180 + b.phase) * 0.35;
-    if (Math.abs(b.vx) > 0.15) b.face = b.vx > 0 ? 1 : -1;
+    const arrive = Math.max(0.35, Math.min(1, d / 90));
+    b.vx += (dx / d * sp * arrive - b.vx) * 0.06;
+    b.vy += (dy / d * sp * arrive - b.vy) * 0.06;
+    b.x += b.vx; b.y += b.vy + Math.sin(now / 180 + b.phase) * 0.3;
+    // face the travel direction with hysteresis + cooldown, so bees don't flicker left/right
+    if (now - (b.flip || 0) > 400) {
+      if (b.vx > 0.5 && b.face < 0) { b.face = 1; b.flip = now; }
+      else if (b.vx < -0.5 && b.face > 0) { b.face = -1; b.flip = now; }
+    }
     if (b.card && b.card.state === "carried") {
       const sc = 0.82, cw = b.card.w * sc, ch = b.card.h * sc;
       b.card.scale = sc;
@@ -302,7 +314,8 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     if (!stopped) raf = requestAnimationFrame(frame);
   }
 
-  const DEBUG = location.search.includes("cards");  // ?cards: static card sheet for visual QA
+  const DEBUG = location.search.includes("cards");
+  if (location.search.includes("probe")) window.__bees = bees;  // ?probe: motion QA  // ?cards: static card sheet for visual QA
   let raf = 0, stopped = false;
   addEventListener("resize", resize);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!stopped) { resize(); raf = requestAnimationFrame(frame); } });
