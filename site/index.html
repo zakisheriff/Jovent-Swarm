@@ -131,6 +131,11 @@
 }
 </script>
 
+<style>
+  /* Paint the dark background immediately and keep the crawler copy invisible (but in the DOM) until the app replaces it. */
+  html, body { background: #0b0a09; margin: 0; }
+  .seo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -138,7 +143,7 @@
 <body>
 <div id="root">
   <!-- Static content for crawlers and AI answer engines. The app replaces it on load. -->
-  <main style="max-width:640px;margin:0 auto;padding:40px 20px;color:#f4efe6;font-family:monospace">
+  <main class="seo">
     <h1>Jovent Swarm: Job Venture Agent Swarm</h1>
     <p>A free, open-source skill for any AI coding agent. A swarm of AI agents finds, verifies, ranks and applies to jobs for you, only with your approval.</p>
     <h2>How it works</h2>

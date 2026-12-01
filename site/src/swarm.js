@@ -55,6 +55,10 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    for (const c of cards) {  // keep existing cards on screen after a resize
+      c.x = Math.max(6, Math.min(W - c.w - 6, c.x));
+      c.y = Math.max(6, Math.min(H - c.h - 6, c.y));
+    }
     const r = hiveEl.getBoundingClientRect();
     hive = { x: r.left, y: r.top, w: r.width, h: r.height };
     const want = reduce ? 4 : (W < 640 ? 7 : W < 1100 ? 11 : 15);
@@ -63,7 +67,25 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
   }
 
   const rand = (a, b) => a + Math.random() * (b - a);
-  const CW = () => (W < 640 ? 128 : 150), CH = () => (W < 640 ? 42 : 48);
+  // Card layout metrics (desktop / mobile)
+  const L = () => W < 640
+    ? { pad: 11, icon: 10, gap: 8, title: 11, meta: 10, row: 16, badge: 8, radius: 14 }
+    : { pad: 13, icon: 12, gap: 9, title: 12.5, meta: 11, row: 18, badge: 9, radius: 16 };
+  const fTitle = (l) => `500 ${l.title}px "JetBrains Mono", monospace`;
+  const fMeta = (l) => `${l.meta}px "JetBrains Mono", monospace`;
+  const fBadge = (l) => `${l.badge}px "Silkscreen", monospace`;
+  const BADGE = "\u2713 APPLIED";
+  function measureCard(title, meta) {
+    const l = L();
+    ctx.font = fTitle(l); const tw = ctx.measureText(title).width;
+    ctx.font = fMeta(l); const mw = ctx.measureText(meta).width;
+    ctx.font = fBadge(l); const bw = ctx.measureText(BADGE).width + 10;
+    const textX = l.pad + l.icon + l.gap;
+    const w = Math.ceil(textX + Math.max(tw, mw + 8 + bw) + l.pad);       // with badge
+    const wBase = Math.ceil(textX + Math.max(tw, mw) + l.pad + 4);        // before applying
+    const h = Math.ceil(l.pad * 2 + l.row + l.meta + 2);
+    return { w, wBase, h, l, textX, mw, bw };
+  }
 
   function insideHive(x, y, pad) {
     return x > hive.x - pad && x < hive.x + hive.w + pad && y > hive.y - pad && y < hive.y + hive.h + pad;
@@ -92,10 +114,11 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
              speed: rand(1.6, 2.4) };
   }
   function spawnCard(now) {
-    const w = CW(), h = CH(), p = freeSpot(w, h);
+    const [title, meta] = JOBS[jobIdx % JOBS.length];
+    const m = measureCard(title, meta), p = freeSpot(m.w, m.h);
     if (!p) return;
-    const [title, meta] = JOBS[jobIdx++ % JOBS.length];
-    cards.push({ x: p.x, y: p.y, w, h, title, meta, logo: LOGO[jobIdx % LOGO.length],
+    jobIdx++;
+    cards.push({ x: p.x, y: p.y, w: m.w, h: m.h, m, title, meta, logo: LOGO[jobIdx % LOGO.length],
                  born: now, state: "open", applied: 0, alpha: 0, bee: null, scale: 1 });
     lastSpawn = now;
   }
@@ -155,7 +178,10 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     b.x += b.vx; b.y += b.vy + Math.sin(now / 180 + b.phase) * 0.35;
     if (Math.abs(b.vx) > 0.15) b.face = b.vx > 0 ? 1 : -1;
     if (b.card && b.card.state === "carried") {
-      b.card.x = b.x - b.card.w * 0.3; b.card.y = b.y + BH * 0.55; b.card.scale = 0.82;
+      const sc = 0.82, cw = b.card.w * sc, ch = b.card.h * sc;
+      b.card.scale = sc;
+      b.card.x = Math.max(6, Math.min(W - cw - 6, b.x - cw * 0.35));
+      b.card.y = Math.max(6, Math.min(H - ch - 6, b.y + BH / 2 + 3));
     }
   }
 
@@ -171,30 +197,38 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     ctx.translate(c.x, c.y);
     if (c.state === "open") ctx.translate(0, Math.sin(now / 600 + c.born) * 1.5);
     ctx.scale(s, s);
-    roundRect(0, 0, c.w, c.h, 8);
+    const m = c.m, l = m.l;
+    const t = c.applied, ease = t * t * (3 - 2 * t);
+    const cw = m.wBase + (m.w - m.wBase) * ease;  // card widens as the APPLIED badge appears
+    roundRect(0, 0, cw, c.h, l.radius);
     ctx.fillStyle = "#17140f"; ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = c.applied > 0 ? `rgba(126,224,161,${0.35 + c.applied * 0.65})` : "rgba(244,239,230,0.16)";
     ctx.stroke();
-    ctx.fillStyle = c.logo; ctx.fillRect(9, 10, 10, 10);
-    ctx.fillStyle = "#0d0c0b"; ctx.fillRect(12, 13, 4, 4);
-    ctx.font = `500 ${W < 640 ? 10.5 : 11.5}px "JetBrains Mono", monospace`;
-    ctx.fillStyle = "#f4efe6"; ctx.textBaseline = "top";
-    ctx.fillText(c.title, 25, 9);
-    ctx.fillStyle = "#8f8778"; ctx.font = `${W < 640 ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
-    ctx.fillText(c.meta, 25, 9 + (W < 640 ? 15 : 17));
+    // row 1: icon centred on the title line
+    const r1 = l.pad + l.row / 2, r2 = r1 + l.row;
+    const ix = l.pad, iy = Math.round(r1 - l.icon / 2), inner = Math.round(l.icon * 0.4);
+    roundRect(ix, iy, l.icon, l.icon, 2.5); ctx.fillStyle = c.logo; ctx.fill();
+    ctx.fillStyle = "#0d0c0b";
+    ctx.fillRect(ix + (l.icon - inner) / 2, iy + (l.icon - inner) / 2, inner, inner);
+    ctx.textBaseline = "middle";
+    ctx.font = fTitle(l); ctx.fillStyle = "#f4efe6";
+    ctx.fillText(c.title, m.textX, r1 + 0.5);
+    // row 2: meta, then the APPLIED badge in its own reserved space
+    ctx.font = fMeta(l); ctx.fillStyle = "#8f8778";
+    ctx.fillText(c.meta, m.textX, r2 + 0.5);
     if (c.applied > 0) {
       ctx.globalAlpha = c.alpha * c.applied;
-      const bw = 58, bx = c.w - bw - 7, by = c.h - 17;
-      roundRect(bx, by, bw, 12, 3); ctx.fillStyle = "#1d3a28"; ctx.fill();
-      ctx.fillStyle = "#7ee0a1"; ctx.font = `9px "Silkscreen", monospace`;
-      ctx.fillText("✓ APPLIED", bx + 5, by + 2);
+      const bh = l.badge + 6, bx = m.textX + m.mw + 8, by = Math.round(r2 - bh / 2);
+      roundRect(bx, by, m.bw, bh, bh / 2); ctx.fillStyle = "#1d3a28"; ctx.fill();
+      ctx.font = fBadge(l); ctx.fillStyle = "#7ee0a1";
+      ctx.fillText(BADGE, bx + 5, r2 + 0.5);
     }
     ctx.restore();
     if (c.state === "open" && c.alpha > 0.9) { // "found" ping
       const p = ((now - c.born) % 1600) / 1600;
       ctx.save(); ctx.globalAlpha = (1 - p) * 0.35; ctx.strokeStyle = "#f6c445"; ctx.lineWidth = 1;
-      roundRect(c.x - p * 8, c.y - p * 8, c.w + p * 16, c.h + p * 16, 10); ctx.stroke(); ctx.restore();
+      roundRect(c.x - p * 8, c.y - p * 8, c.m.wBase + p * 16, c.h + p * 16, c.m.l.radius + p * 8); ctx.stroke(); ctx.restore();
     }
   }
 
@@ -212,6 +246,18 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
   function frame(now) {
     const dt = Math.min(48, now - last); last = now;
     ctx.clearRect(0, 0, W, H);
+    if (DEBUG) {
+      let y = 16;
+      JOBS.slice(0, 8).forEach(([title, meta], i) => {
+        const m = measureCard(title, meta);
+        const c = { x: 16 + (i % 2) * 300, y, w: m.w, h: m.h, m, title, meta, logo: LOGO[i % LOGO.length],
+                    born: 0, state: "carried", applied: i % 2, alpha: 1, scale: 1 };
+        drawCard(c, now);
+        if (i % 2) y += m.h + 16;
+      });
+      if (!stopped) raf = requestAnimationFrame(frame);
+      return;
+    }
     const maxCards = W < 640 ? 3 : W < 1100 ? 5 : 7;
     if (cards.filter(c => c.state !== "done").length < maxCards && now - lastSpawn > (reduce ? 4000 : 1100)) spawnCard(now);
     for (let i = cards.length - 1; i >= 0; i--) {
@@ -221,7 +267,7 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     }
     for (const b of bees) step(b, now);
     cards.filter(c => c.state !== "carried").forEach(c => drawCard(c, now));
-    for (const b of bees) { drawBee(b, now); if (b.card && b.card.state === "carried") drawCard(b.card, now); }
+    for (const b of bees) { if (b.card && b.card.state === "carried") drawCard(b.card, now); drawBee(b, now); }
     for (let i = bits.length - 1; i >= 0; i--) {
       const p = bits[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= dt / 700;
       if (p.life <= 0) { bits.splice(i, 1); continue; }
@@ -231,6 +277,7 @@ export function startSwarm(canvas, hiveEl, onDeliver) {
     if (!stopped) raf = requestAnimationFrame(frame);
   }
 
+  const DEBUG = location.search.includes("cards");  // ?cards: static card sheet for visual QA
   let raf = 0, stopped = false;
   addEventListener("resize", resize);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!stopped) { resize(); raf = requestAnimationFrame(frame); } });
