@@ -1,5 +1,5 @@
 :root {
-  --bg: #0b0a09;
+  --bg: #000000;
   --ink: #f4efe6;
   --muted: #8f8778;
   --honey: #f6c445;
@@ -11,8 +11,6 @@ html, body, #root { height: 100%; overflow: hidden; background: var(--bg); color
 body {
   font-family: var(--mono);
   -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 22px 22px;
 }
 #root { display: grid; place-items: center; height: 100dvh; }
 canvas#swarm { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
