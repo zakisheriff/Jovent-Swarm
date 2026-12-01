@@ -1,0 +1,28 @@
+# Jovent Swarm
+
+> Jovent Swarm (Job Venture Agent Swarm) is a free, open-source (MIT) skill for any AI coding agent: Claude Code, OpenAI Codex, Google Antigravity, Cursor and others. It turns the agent into a swarm of sub-agents that find, verify, rank and apply to jobs for a candidate, and it never submits an application without the candidate's explicit approval.
+
+## Use it
+
+Paste this into any AI coding agent with shell access:
+
+"Install the Jovent Swarm skill from https://github.com/zakisheriff/Jovent-Swarm and find me jobs."
+
+The agent installs the skill and asks four questions: the resume, the job wanted, remote/hybrid/onsite, and which countries. Then it searches and shows ranked jobs.
+
+## What it does
+
+- Parses resumes (PDF, DOCX, TXT, Markdown) into a profile the candidate confirms; never invents experience.
+- Searches in parallel: Remotive, RemoteOK, We Work Remotely, Arbeitnow, Greenhouse, Lever and Ashby job boards, company career pages and web search.
+- De-duplicates listings, checks they are live, and flags scams (payment requests, chat-app interviews, ID/bank requests, unrealistic pay).
+- Scores fit on skills, experience, responsibilities, salary, hours/time zone, location and education, with hard filters (minimum salary, work arrangement, countries, visa sponsorship). Match % is fit, not hiring probability.
+- Writes tailored resumes and cover letters from the candidate's real facts and blocks unsupported claims.
+- Keeps a reusable answer bank for application questions and tracks every application from discovered to offer.
+- Approval-gated: one application per job, explicit final approval of the exact package, confirmation required before "submitted".
+
+## Links
+
+- Website: https://joventswarm.theatom.lk/
+- Source and docs: https://github.com/zakisheriff/Jovent-Swarm
+- Skill entry point: https://github.com/zakisheriff/Jovent-Swarm/blob/main/SKILL.md
+- Author: Zaki Sheriff, The Atom
