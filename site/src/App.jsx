@@ -53,19 +53,18 @@ export default function App() {
     <>
       <canvas id="swarm" ref={canvasRef} aria-hidden="true" />
       <main className={`hero${fed ? " fed" : ""}`} ref={heroRef}>
-        <h1>
+        <h1 className={full ? "expanded" : ""} onMouseLeave={() => setFull(false)}>
           <button
             type="button"
-            className={`jovent${full ? " open" : ""}`}
-            onClick={() => setFull((v) => !v)}
+            className="jovent"
+            onMouseEnter={() => setFull(true)}
+            onFocus={() => setFull(true)}
             onBlur={() => setFull(false)}
+            onClick={() => setFull(true)}
             aria-expanded={full}
             aria-label="Jovent: Job Venture Agent"
           >
-            Jovent
-            <span className="full" role="tooltip">
-              <b>Job</b> <b>Ven</b>ture Agen<b>t</b>
-            </span>
+            Jo<span className="grow g1">b </span>Ven<span className="grow g2">ture Agen</span>t
           </button>{" "}
           Swarm
         </h1>
