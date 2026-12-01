@@ -26,6 +26,7 @@ export default function App() {
   const heroRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [fed, setFed] = useState(false);
+  const [full, setFull] = useState(false);
 
   useEffect(() => {
     let t;
@@ -52,7 +53,22 @@ export default function App() {
     <>
       <canvas id="swarm" ref={canvasRef} aria-hidden="true" />
       <main className={`hero${fed ? " fed" : ""}`} ref={heroRef}>
-        <h1>Jovent Swarm</h1>
+        <h1>
+          <button
+            type="button"
+            className={`jovent${full ? " open" : ""}`}
+            onClick={() => setFull((v) => !v)}
+            onBlur={() => setFull(false)}
+            aria-expanded={full}
+            aria-label="Jovent: Job Venture Agent"
+          >
+            Jovent
+            <span className="full" role="tooltip">
+              <b>Job</b> <b>Ven</b>ture Agen<b>t</b>
+            </span>
+          </button>{" "}
+          Swarm
+        </h1>
         <p className="prompt">
           Install the <b>Jovent Swarm</b> skill from {REPO} and find me jobs.
         </p>
