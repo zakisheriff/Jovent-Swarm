@@ -42,6 +42,117 @@ def _json_arg(s: str):
 
 # ------------------------------------------------------------------ commands
 
+ANY_WORDS = {"any", "all", "anywhere", "worldwide", "global", "no preference", "skip", "none", "-", ""}
+
+
+def _split(text: str | None) -> list[str]:
+    return [p.strip() for p in (text or "").replace(";", ",").replace("/", ",").split(",") if p.strip()]
+
+
+def _arrangements(text: str | None) -> list[str]:
+    if (text or "").strip().lower() in ANY_WORDS:
+        return []
+    out = []
+    for p in _split(text.replace(" or ", ",").replace(" and ", ",")):
+        k = p.lower().replace("-", "").replace(" ", "")
+        k = {"wfh": "remote", "office": "onsite", "inoffice": "onsite", "inperson": "onsite"}.get(k, k)
+        if k not in P.WORK_ARRANGEMENTS:
+            raise ValueError(f"unknown work arrangement {p!r}; use remote, hybrid, onsite or any")
+        out.append(k)
+    return list(dict.fromkeys(out))
+
+
+def _pay(text: str | None) -> dict | None:
+    if (text or "").strip().lower() in ANY_WORDS:
+        return None
+    from .salary import parse_salary
+    s = parse_salary(text)
+    if not s:
+        raise ValueError(f"could not read a pay amount from {text!r}; e.g. '3000 USD per month' or 'skip'")
+    if not s["currency"] or not s["period"]:
+        raise ValueError(f"pay {text!r} needs a currency and a period, e.g. '3000 USD per month' or '£45k a year'")
+    return {"minimum": s["min"], "preferred": s["max"] if s["max"] > s["min"] else None,
+            "currency": s["currency"], "period": s["period"]}
+
+
+def cmd_start(store, args):
+    """One-shot onboarding + search from the five first-run answers."""
+    try:
+        work, pay = _arrangements(args.work), _pay(args.pay)
+    except ValueError as e:
+        out({"error": str(e), "ask_user_again": True})
+        return 2
+    titles = _split(args.jobs)
+    if not titles:
+        out({"error": "say which job(s) to look for, e.g. --jobs 'Frontend Developer, React Developer'", "ask_user_again": True})
+        return 2
+    countries = [] if (args.countries or "").strip().lower() in ANY_WORDS else _split(args.countries)
+
+    # profile: import the resume, or reuse the only existing profile
+    if args.resume or args.resume_text_file:
+        try:
+            text = Path(args.resume_text_file).read_text() if args.resume_text_file else extract_text(args.resume)
+        except ExtractionError as e:
+            out({"error": str(e), "hint": "read the resume yourself and pass --resume-text-file"})
+            return 2
+        src = str(Path(args.resume).expanduser().resolve()) if args.resume else None
+        prof = P.from_extraction(parse_resume_text(text, source_file=src), args.candidate)
+    else:
+        try:
+            prof = _profile(store, args)
+        except LookupError:
+            out({"error": "no resume yet: pass --resume <file>", "ask_user_again": True})
+            return 2
+    prefs = prof["preferences"]
+    prefs["target_titles"] = titles
+    prefs["work_arrangements"] = work
+    prefs["preferred_countries"] = countries
+    if pay:
+        prefs["salary"] = pay
+    v = P.validate(prof)
+    if not v["valid"]:
+        out({"error": "profile invalid", "details": v["errors"]})
+        return 2
+    P.save(store, prof)
+
+    g = lambda path: P.get(prof, path)
+    exp = g("professional.experience") or []
+    summary = {
+        "name": g("personal.full_name"), "email": g("personal.email"), "location": g("personal.location"),
+        "years_experience": g("professional.years_experience"),
+        "top_skills": (g("professional.technical_skills") or [])[:10],
+        "latest_role": (exp[0].splitlines()[0][:120] if exp else None),
+        "looking_for": titles, "work": work or ["any"], "countries": countries or ["anywhere"],
+        "minimum_pay": (f"{pay['minimum']:,.0f} {pay['currency']}/{pay['period']}" if pay else "not set"),
+    }
+    result = {"candidate_id": prof["candidate_id"], "profile_summary": summary,
+              "confirm_with_user": "Show profile_summary in 5 short lines and ask 'Correct?' once. On yes: profile confirm --path all."}
+    if args.no_search:
+        out(result)
+        return 0
+
+    orch = Orchestrator(store)
+    req = {"queries": titles, "scale": args.scale, "target_jobs": args.target_jobs, "refresh": args.refresh}
+    run = orch.create_run(prof, req, "discover")
+    stats = orch.run_adapter_tasks(run["run_id"])
+    briefs = orch.claim_agent_tasks(run["run_id"])
+    briefs_path = store.home / "runs" / f"{run['run_id']}.briefs.json"
+    briefs_path.write_text(json.dumps(briefs, indent=2))
+    result.update({
+        "run_id": run["run_id"], "concurrency": run["concurrency"],
+        "public_boards": {"tasks_done": stats["done"], "tasks_failed": stats["failed"],
+                          "jobs_found": len(orch.load(run["run_id"])["job_ids"])},
+        "agent_briefs": {"count": len(briefs), "file": str(briefs_path)},
+        "next": [
+            "Dispatch ONE parallel sub-agent per brief in agent_briefs.file using your own parallel feature "
+            "(Claude Code Agent tool, Codex sub-agents, Antigravity/Gemini swarm, ...). Do it yourself; never ask the user to.",
+            f"When they finish: evaluate --run {run['run_id']} --top 15",
+            "Show the ranked jobs. The user approves with: decide approve --job <id>",
+        ],
+    })
+    out(result)
+
+
 def cmd_doctor(store, args):
     pdf = "pypdf" if _has("pypdf") else ("pdftotext" if shutil.which("pdftotext") else None)
     install = {name: (Path(p).expanduser() / "jovent-swarm").exists() for name, p in
@@ -430,6 +541,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("doctor", help="check environment and integrations")
 
+    st = sub.add_parser("start", help="first run: resume + 5 answers -> profile + swarm search, in one step")
+    st.add_argument("--resume", help="resume file (PDF, DOCX, TXT, MD)")
+    st.add_argument("--resume-text-file", help="resume text the agent already extracted")
+    st.add_argument("--jobs", required=True, help="job titles, comma separated")
+    st.add_argument("--work", default="any", help="remote, hybrid, onsite (any mix) or any")
+    st.add_argument("--pay", default="skip", help="minimum pay, e.g. '3000 USD per month', or skip")
+    st.add_argument("--countries", default="anywhere", help="countries/regions, comma separated, or anywhere")
+    st.add_argument("--scale", choices=list(SCALES))
+    st.add_argument("--target-jobs", type=int, default=30)
+    st.add_argument("--refresh", action="store_true")
+    st.add_argument("--no-search", action="store_true", help="only build the profile")
+
     pr = sub.add_parser("profile", help="candidate profile")
     pr.add_argument("action", choices=["import", "show", "set", "confirm", "validate", "view", "delete"])
     pr.add_argument("file", nargs="?")
@@ -531,7 +654,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-HANDLERS = {"doctor": cmd_doctor, "profile": cmd_profile, "answers": cmd_answers, "run": cmd_run, "ingest": cmd_ingest,
+HANDLERS = {"start": cmd_start, "doctor": cmd_doctor, "profile": cmd_profile, "answers": cmd_answers, "run": cmd_run, "ingest": cmd_ingest,
             "fail": cmd_fail, "evaluate": cmd_evaluate, "jobs": cmd_jobs, "decide": cmd_decide, "prepare": cmd_prepare,
             "doc": cmd_doc, "review": cmd_review, "submission": cmd_submission, "track": cmd_track}
 

@@ -20,6 +20,6 @@ public pages → search-engine-indexed listings.
 | Search engines | host web-search tool | agent `web_search`: `site:boards.greenhouse.io`, `site:jobs.lever.co`, `site:jobs.ashbyhq.com`, `site:apply.workable.com` |
 
 Rules: send only search terms to sources (never candidate data); respect rate limits (1 req/s/host built in);
-never bypass CAPTCHAs, logins, paywalls or bot protection — record the block and offer the user a manual handoff
+never bypass CAPTCHAs, logins, paywalls or bot protection: record the block and offer the user a manual handoff
 ("open this search in your browser and paste the listings you like"). Employer-provided feeds/APIs can be added as
 new adapters in `scripts/jovent/sources.py` (`ADAPTERS` dict).

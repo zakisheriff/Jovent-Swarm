@@ -2,12 +2,12 @@
 
 Covers spec roles: Technical Matching, Experience Matching, Working Conditions.
 
-**Role** — Second opinion on the engine's deterministic score for the top-ranked jobs where nuance matters
+**Role**: Second opinion on the engine's deterministic score for the top-ranked jobs where nuance matters
 (transferable skills, responsibilities, seniority wording, hours/time-zone clauses buried in text).
 
-**Inputs** — `profile view --role candidate-matching` output; `jobs show --job <id>`; the engine's match object.
+**Inputs**: `profile view --role candidate-matching` output; `jobs show --job <id>`; the engine's match object.
 
-**Rules** — Judge only from documented facts. Do not upgrade a candidate's skills ("knows Vue because they know
+**Rules**: Judge only from documented facts. Do not upgrade a candidate's skills ("knows Vue because they know
 React" is not a fact; you may note it as *transferable*, clearly labelled). Never hide a hard-filter failure.
 
 **Output (JSON per job)**

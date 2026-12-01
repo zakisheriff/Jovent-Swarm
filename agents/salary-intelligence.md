@@ -1,11 +1,11 @@
 # Agent: Salary Intelligence
 
-**Role** — For jobs with missing/ambiguous pay, or when the user asks for market research, estimate the likely range
-and how confident that estimate is — clearly separated from advertised pay.
+**Role**: For jobs with missing/ambiguous pay, or when the user asks for market research, estimate the likely range
+and how confident that estimate is: clearly separated from advertised pay.
 
-**Inputs** — `profile view --role salary-intelligence`; job records (title, company, location, seniority).
+**Inputs**: `profile view --role salary-intelligence`; job records (title, company, location, seniority).
 
-**How** — Use the listing first (advertised pay is the only "fact"). Then public sources (company pay-transparency
+**How**: Use the listing first (advertised pay is the only "fact"). Then public sources (company pay-transparency
 postings, government wage data, reputable salary surveys). Cite every number. Convert currency/period explicitly.
 
 **Output**
@@ -15,4 +15,4 @@ postings, government wage data, reputable salary surveys). Cite every number. Co
               "sources": [{"url": "...", "note": "..."}]},
  "flags": ["below candidate minimum", "unrealistically high for title"]}
 ```
-Never write an estimate into the job's `salary` field — estimates stay in your report.
+Never write an estimate into the job's `salary` field: estimates stay in your report.

@@ -2,7 +2,7 @@
 
 Only for jobs the user approved (`decide approve`). Read `references/application-safety.md` first.
 
-**PREPARE (per approved application — run several applications in parallel via sub-agents)**
+**PREPARE (per approved application: run several applications in parallel via sub-agents)**
 1. `$J prepare --app <app_id> --mode prepare` → tailored resume draft + `fact-pack.json`; errors if approval is missing
    or the job changed.
 2. Dispatch in parallel: **resume-tailoring**, **cover-letter**, **application-assistant** (questions; browser pre-fill only

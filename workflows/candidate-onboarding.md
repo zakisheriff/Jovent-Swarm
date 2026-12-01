@@ -10,7 +10,7 @@
    `--path personal.location --value '"Colombo, Sri Lanka"'`,
    `--path professional.technical_skills --value '["react","next.js"]'` (replaces the list).
 4. **Confirm.** When the candidate says it's right: `$J profile confirm --path all` (or per path).
-5. **Preferences — only what's missing for the request.** Parse them from the user's words first. Paths:
+5. **Preferences: only what's missing for the request.** Parse them from the user's words first. Paths:
    `preferences.target_titles`, `target_industries`, `excluded_industries`, `preferred_countries`, `excluded_countries`,
    `excluded_companies`, `work_arrangements` (remote|hybrid|onsite), `employment_types`
    (full_time|part_time|contract|internship|temporary|freelance), `salary` `{minimum, preferred, currency, period}`,

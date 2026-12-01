@@ -47,3 +47,34 @@ class CLI(TempStoreCase):
     def test_doctor(self):
         code, res = self.run_cli("doctor")
         self.assertEqual(res["product"], "Jovent Swarm")
+
+
+class StartCommand(CLI):
+    def test_five_answers_build_profile(self):
+        code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), "--jobs", "Frontend Developer, React Developer",
+                                 "--work", "remote or hybrid", "--pay", "$3,000 per month", "--countries", "UK, UAE", "--no-search")
+        self.assertEqual(code, 0)
+        s = res["profile_summary"]
+        self.assertEqual(s["looking_for"], ["Frontend Developer", "React Developer"])
+        self.assertEqual(s["work"], ["remote", "hybrid"])
+        self.assertEqual(s["countries"], ["UK", "UAE"])
+        self.assertEqual(s["minimum_pay"], "3,000 USD/month")
+        self.assertIn("react", s["top_skills"])
+        prefs = self.store.read("profiles", res["candidate_id"])["preferences"]
+        self.assertEqual(prefs["salary"]["minimum"], 3000)
+
+    def test_any_and_skip(self):
+        code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), "--jobs", "Data Analyst",
+                                 "--work", "any", "--pay", "skip", "--countries", "anywhere", "--no-search")
+        self.assertEqual(code, 0)
+        self.assertEqual(res["profile_summary"]["work"], ["any"])
+        self.assertEqual(res["profile_summary"]["minimum_pay"], "not set")
+
+    def test_unclear_answers_ask_again(self):
+        for args in (["--pay", "3000"], ["--work", "underwater"], ["--jobs", " "]):
+            base = {"--jobs": "Dev", "--work": "remote", "--pay": "skip"}
+            base.update(dict(zip(args[::2], args[1::2])))
+            flat = [x for kv in base.items() for x in kv]
+            code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), *flat, "--no-search")
+            self.assertEqual(code, 2, args)
+            self.assertTrue(res.get("ask_user_again"), args)

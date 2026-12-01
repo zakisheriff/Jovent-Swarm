@@ -13,11 +13,11 @@ Template: `templates/candidate-profile.json`. Stored at `$JOVENT_HOME/profiles/<
 
 Sections: `personal` (full_name, email, phone, country, location, linkedin, github, portfolio, website),
 `professional` (summary, years_experience, experience[], internships[], education[], projects[], technical_skills[],
-soft_skills[], certifications[], achievements[], languages[]), `preferences` (raw values stated by the candidate —
+soft_skills[], certifications[], achievements[], languages[]), `preferences` (raw values stated by the candidate -
 see `workflows/candidate-onboarding.md` for all keys), `matching` (`weights`, `hard_filters` toggles),
-`source_documents` (original resume path — never modified).
+`source_documents` (original resume path: never modified).
 
-**Least-privilege views** (`profile view --role <role>`): discovery workers get skills/titles/preferences only — no
+**Least-privilege views** (`profile view --role <role>`): discovery workers get skills/titles/preferences only: no
 name, email or phone; cover-letter gets name + professional facts; only the application assistant sees contact
 details. Inferred values are excluded from every view.
 

@@ -2,9 +2,9 @@
 
 ## Runtime findings (inspected 2026-12-01)
 
-- **`/swarm` does not exist** in this environment — not a Claude Code built-in, not an installed skill/plugin, not a
+- **`/swarm` does not exist** in this environment: not a Claude Code built-in, not an installed skill/plugin, not a
   Codex skill. Jovent Swarm therefore does not depend on it. If a `/swarm` skill is installed later, it can consume the
-  same briefs (`run claim` output) — the task board is runtime-agnostic.
+  same briefs (`run claim` output): the task board is runtime-agnostic.
 - **Claude Code** (primary runtime): the **Agent tool** spawns sub-agents. Several Agent calls in one assistant
   message run concurrently; each returns a final report. Sub-agents inherit shell + web tools, so they can call
   `jovent.py ingest/fail` themselves. Use `subagent_type: "general-purpose"` and optionally `model: "haiku"`/`"sonnet"`

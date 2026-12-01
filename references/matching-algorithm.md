@@ -3,7 +3,7 @@
 Implemented in `scripts/jovent/matching.py`. Output per job: `overall`, `components`, `passes_hard_filters`,
 `hard_filter_failures`, `matched_skills`, `missing_skills`, `reasons_match`, `concerns`, `unknowns`, disclaimer.
 
-## Weighted score (defaults, customisable — must sum to 100)
+## Weighted score (defaults, customisable: must sum to 100)
 
 | Component | Weight | Computation (0–1) |
 |---|---|---|
@@ -15,7 +15,7 @@ Implemented in `scripts/jovent/matching.py`. Output per job: `overall`, `compone
 | location | 5 | arrangement accepted → 1 else 0.1; blended with preferred country for non-remote |
 | education | 5 | candidate degree level ≥ required → 1; lower → 0.4 |
 
-Unknown data → 0.5 (neutral) **and** listed in `unknowns` — never imputed.
+Unknown data → 0.5 (neutral) **and** listed in `unknowns`: never imputed.
 Change weights: `profile set --path matching.weights --value '{"skills":40,"experience":20,"responsibilities":10,"salary":15,"hours_timezone":5,"location":5,"education":5}'`.
 
 ## Hard filters (independent of the score)
@@ -24,7 +24,7 @@ min_salary (10% tolerance only when FX conversion is approximate) · work_arrang
 excluded_countries · excluded_companies · excluded_industries · max_required_years · work_authorization
 ("<country> only" restrictions, "no sponsorship" when sponsorship is required) · exclude_keywords.
 Unknown job data does not fail a filter; it is shown as unknown. Failing jobs are ranked after eligible ones and the
-failure reason is displayed — a high score never hides it.
+failure reason is displayed: a high score never hides it.
 
 ## Salary normalisation
 `salary.py` parses strings like "$3,000–$4,000 per month", "£40k-£50k a year", "USD 25/hr", "40-50k EUR".
