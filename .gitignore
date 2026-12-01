@@ -17,3 +17,6 @@ __pycache__/
 AGENTS.md
 CLAUDE.md
 .claude/
+
+# site images are real assets
+!site/public/*.png
