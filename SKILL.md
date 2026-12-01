@@ -13,7 +13,7 @@ A central orchestrator (you) plans the work, a deterministic engine (`scripts/jo
 everything that must be reliable, and parallel sub-agents do the judgement work.
 
 ```bash
-J="python3 <this-skill-dir>/scripts/jovent.py"    # e.g. ~/.claude/skills/jovent-swarm
+J="python3 ~/.claude/skills/jovent-swarm/scripts/jovent.py"   # or ~/.codex/skills/jovent-swarm
 $J doctor                                           # first run: check environment + integrations
 ```
 

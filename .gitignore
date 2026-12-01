@@ -12,3 +12,7 @@ __pycache__/
 *.jpg
 *.jpeg
 *.heic
+
+# local-only agent rule files
+AGENTS.md
+CLAUDE.md

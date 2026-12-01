@@ -103,42 +103,40 @@ Jovent Swarm turns **one goal** into **verified, ranked opportunities and ready-
 ## 📁 Project Structure
 
 ```
-Jovent-Swarm/
-├── AGENTS.md / CLAUDE.md          # Repository rules
-└── jovent-swarm/                  # The skill
-    ├── SKILL.md                   # Entry point (router + non-negotiable rules)
-    ├── agents/                    # Specialist agent role prompts
-    │   ├── orchestrator.md
-    │   ├── job-discovery.md
-    │   ├── company-research.md
-    │   ├── candidate-matching.md
-    │   ├── salary-intelligence.md
-    │   ├── job-verification.md
-    │   ├── resume-tailoring.md
-    │   ├── cover-letter.md
-    │   ├── application-assistant.md
-    │   ├── quality-reviewer.md
-    │   └── openai.yaml            # Codex UI metadata
-    ├── workflows/                 # Onboarding, discovery, evaluation, application, knowledge, tracking
-    ├── references/                # Orchestration, sources, schema, matching, safety, browser automation
-    ├── templates/                 # Profile, job, application, answer-bank JSON
-    ├── scripts/
-    │   ├── jovent.py              # CLI entry point
-    │   ├── install.sh             # Registers the skill for Claude Code / Codex
-    │   └── jovent/                # Engine (stdlib only)
-    │       ├── orchestrator.py    # Task board, leasing, retries, briefs
-    │       ├── sources.py         # Remotive, RemoteOK, WWR, Arbeitnow, Greenhouse, Lever, Ashby
-    │       ├── resume.py          # PDF / DOCX / TXT / MD extraction
-    │       ├── profile.py         # Provenance-tracked candidate profile
-    │       ├── answers.py         # Persistent answer bank
-    │       ├── jobs.py            # Normalisation + de-duplication
-    │       ├── matching.py        # Hard filters + weighted scoring
-    │       ├── salary.py          # Salary parsing + normalisation
-    │       ├── verification.py    # Liveness + fraud checks
-    │       ├── documents.py       # Tailored resumes + claim checker
-    │       └── applications.py    # Approval gates, idempotency, tracking
-    ├── examples/                  # Sample resume
-    └── tests/                     # 78 mocked tests
+Jovent-Swarm/                      # The repo IS the skill
+├── SKILL.md                   # Entry point (router + non-negotiable rules)
+├── agents/                    # Specialist agent role prompts
+│   ├── orchestrator.md
+│   ├── job-discovery.md
+│   ├── company-research.md
+│   ├── candidate-matching.md
+│   ├── salary-intelligence.md
+│   ├── job-verification.md
+│   ├── resume-tailoring.md
+│   ├── cover-letter.md
+│   ├── application-assistant.md
+│   ├── quality-reviewer.md
+│   └── openai.yaml            # Codex UI metadata
+├── workflows/                 # Onboarding, discovery, evaluation, application, knowledge, tracking
+├── references/                # Orchestration, sources, schema, matching, safety, browser automation
+├── templates/                 # Profile, job, application, answer-bank JSON
+├── scripts/
+│   ├── jovent.py              # CLI entry point
+│   ├── install.sh             # Registers the skill for Claude Code / Codex
+│   └── jovent/                # Engine (stdlib only)
+│       ├── orchestrator.py    # Task board, leasing, retries, briefs
+│       ├── sources.py         # Remotive, RemoteOK, WWR, Arbeitnow, Greenhouse, Lever, Ashby
+│       ├── resume.py          # PDF / DOCX / TXT / MD extraction
+│       ├── profile.py         # Provenance-tracked candidate profile
+│       ├── answers.py         # Persistent answer bank
+│       ├── jobs.py            # Normalisation + de-duplication
+│       ├── matching.py        # Hard filters + weighted scoring
+│       ├── salary.py          # Salary parsing + normalisation
+│       ├── verification.py    # Liveness + fraud checks
+│       ├── documents.py       # Tailored resumes + claim checker
+│       └── applications.py    # Approval gates, idempotency, tracking
+├── examples/                  # Sample resume
+└── tests/                     # 79 mocked tests
 ```
 
 ---
@@ -151,25 +149,27 @@ Jovent-Swarm/
 - **Claude Code** or **Codex**
 - Optional: `pip install pypdf` (or `brew install poppler`) for PDF resumes
 
-### 1. Clone the Repository
+### 1. Easiest: Let Your AI Agent Install It
 
-```bash
-git clone https://github.com/zakisheriff/Jovent-Swarm.git
-cd Jovent-Swarm
+Paste this into Claude Code, Codex or any agent with shell access:
+
+```
+Install the agent skill from https://github.com/zakisheriff/Jovent-Swarm — clone it and run scripts/install.sh, then use it to find jobs for me.
 ```
 
-### 2. Install the Skill
+### 2. Or Install Manually
 
 ```bash
-bash jovent-swarm/scripts/install.sh all
+git clone https://github.com/zakisheriff/Jovent-Swarm.git ~/Jovent-Swarm
+bash ~/Jovent-Swarm/scripts/install.sh all
 ```
 
-Symlinks the skill into `~/.claude/skills/` and `~/.codex/skills/`.
+Symlinks the skill into `~/.claude/skills/jovent-swarm` and `~/.codex/skills/jovent-swarm`.
 
 ### 3. Check the Environment
 
 ```bash
-python3 jovent-swarm/scripts/jovent.py doctor
+python3 ~/Jovent-Swarm/scripts/jovent.py doctor
 ```
 
 ### 4. Use It
@@ -183,7 +183,7 @@ Find me remote junior Next.js jobs paying at least $3,000 a month. Here's my res
 ### 5. Run the Tests
 
 ```bash
-cd jovent-swarm && python3 -m unittest discover -s tests -v
+cd ~/Jovent-Swarm && python3 -m unittest discover -s tests -v
 ```
 
 ---
