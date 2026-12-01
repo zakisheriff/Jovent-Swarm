@@ -21,7 +21,7 @@ SCAM_PATTERNS = [
     ("off_platform_chat", r"\b(telegram|whatsapp|signal|google hangouts|wickr)\b.*\b(interview|contact|message|apply|recruiter)\b|\b(interview|contact|apply)\b.*\b(telegram|whatsapp|hangouts)\b"),
     ("sensitive_data_request", r"\b(social security number|ssn|bank account (number|details)|routing number|credit card|passport (copy|number|scan)|national id)\b.*\b(apply|application|send|provide|submit)\b|\b(send|provide|submit)\b.{0,40}\b(ssn|bank details|bank account|passport)\b"),
     ("check_cashing", r"(cash|deposit)\s+(a\s+|the\s+)?(check|cheque)|reshipping|package forwarding"),
-    ("guaranteed_income", r"guaranteed (income|job|placement)|earn \$?\d[\d,]*\s*(per|a)\s*(day|week) from home|no experience.{0,30}high (pay|income)|get rich"),
+    ("guaranteed_income", r"(?<!not )(?<!no )guaranteed (income|job offer|job|employment|job placement)\b|earn \$?\d[\d,]*\s*(per|a)\s*(day|week) from home|no experience.{0,30}high (pay|income)|get rich"),
     ("urgency_pressure", r"(act now|limited slots|immediate hire.{0,20}no interview|hired (today|immediately) without)"),
 ]
 SUSPICIOUS_TLDS = {".xyz", ".top", ".click", ".loan", ".work", ".buzz", ".gq", ".tk", ".ml", ".cf", ".ga"}
