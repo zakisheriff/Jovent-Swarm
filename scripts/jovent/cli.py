@@ -208,9 +208,10 @@ def cmd_start(store, args):
                           "jobs_found": len(orch.load(run["run_id"])["job_ids"])},
         "agent_briefs": {"count": len(briefs), "file": str(briefs_path)},
         "next": [
-            "Do this now, automatically, without asking the user: dispatch ONE sub-agent per brief in agent_briefs.file, "
-            "all in parallel, using your own parallel feature (Claude Code Agent tool, Codex sub-agents, Antigravity/Gemini "
-            "swarm or sub-agents). Each brief is self-contained. Never ask the user to start agents or type /swarm.",
+            "Do this now, automatically, without asking the user: dispatch ONE worker per brief in agent_briefs.file, "
+            "all in parallel, using your runtime's native feature — in Antigravity you MUST call the native `swarm` tool "
+            "(`swarm(action=\"title\", ...)` then `swarm(action=\"add\", ...)` for each brief, NEVER `invoke_subagent`); "
+            "in Claude Code use the Agent tool; in Codex use Codex sub-agents. Each brief is self-contained. Never ask the user to start agents or type /swarm.",
             f"Then: run claim --run {run['run_id']} for any remaining tasks and dispatch those too, until run progress shows none pending.",
             f"When they finish: evaluate --run {run['run_id']} --top {n}",
             f"If fewer than {n} good jobs come back, start another round yourself: run create --query <more roles or "
