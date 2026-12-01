@@ -58,7 +58,7 @@ class StartCommand(CLI):
         self.assertEqual(s["looking_for"], ["Frontend Developer", "React Developer"])
         self.assertEqual(s["work"], ["remote", "hybrid"])
         self.assertEqual(s["countries"], ["UK", "UAE"])
-        self.assertEqual(s["minimum_pay"], "3,000 USD/month")
+        self.assertEqual(s["pay"], "3,000 USD/month")
         self.assertIn("react", s["top_skills"])
         prefs = self.store.read("profiles", res["candidate_id"])["preferences"]
         self.assertEqual(prefs["salary"]["minimum"], 3000)
@@ -68,13 +68,40 @@ class StartCommand(CLI):
                                  "--work", "any", "--pay", "skip", "--countries", "anywhere", "--no-search")
         self.assertEqual(code, 0)
         self.assertEqual(res["profile_summary"]["work"], ["any"])
-        self.assertEqual(res["profile_summary"]["minimum_pay"], "not set")
+        self.assertEqual(res["profile_summary"]["pay"], "not set")
 
     def test_unclear_answers_ask_again(self):
-        for args in (["--pay", "3000"], ["--work", "underwater"], ["--jobs", " "]):
+        for args in (["--pay", "3000"], ["--work", "underwater"]):
             base = {"--jobs": "Dev", "--work": "remote", "--pay": "skip"}
             base.update(dict(zip(args[::2], args[1::2])))
             flat = [x for kv in base.items() for x in kv]
             code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), *flat, "--no-search")
             self.assertEqual(code, 2, args)
             self.assertTrue(res.get("ask_user_again"), args)
+
+
+class StartRolesAndPay(CLI):
+    def test_real_world_answer(self):
+        code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"),
+                                 "--jobs", "web developer, frontend developer, se, ml, app developer or wtv u find best with my resume",
+                                 "--pay", "1-5k usd", "--countries", "usa, uk, qatar, uae", "--no-search")
+        self.assertEqual(code, 0)
+        s = res["profile_summary"]
+        for role in ("Web Developer", "Frontend Developer", "Software Engineer", "Machine Learning Engineer", "App Developer"):
+            self.assertIn(role, s["looking_for"])
+        self.assertIn("Full Stack Developer", s["suggested_from_resume"])
+        self.assertEqual(s["countries"], ["USA", "UK", "Qatar", "UAE"])
+        self.assertEqual(s["pay"], "1,000-5,000 USD/month (period assumed, confirm)")
+        prefs = self.store.read("profiles", res["candidate_id"])["preferences"]
+        self.assertEqual(prefs["salary"], {"minimum": 1000, "preferred": 5000, "currency": "USD", "period": "month"})
+
+    def test_no_roles_means_best_fit_from_resume(self):
+        code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), "--no-search")
+        self.assertEqual(code, 0)
+        self.assertTrue(res["profile_summary"]["looking_for"])
+        self.assertEqual(res["profile_summary"]["looking_for"], res["profile_summary"]["suggested_from_resume"])
+
+    def test_yearly_pay_inferred(self):
+        code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), "--jobs", "Developer",
+                                 "--pay", "60k gbp", "--no-search")
+        self.assertIn("GBP/year (period assumed", res["profile_summary"]["pay"])

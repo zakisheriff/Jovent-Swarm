@@ -28,22 +28,26 @@ The user should only ever paste one line. Everything else is your job. Never ask
    file. Do not narrate the setup.
 2. **Ask exactly these five things, in ONE short message**, nothing before it:
    1. Your resume (upload it or give the file path)
-   2. What jobs are you looking for?
+   2. Which job roles? (e.g. web developer, frontend, SE, ML, or "whatever fits my resume")
    3. Remote, hybrid or onsite? (any mix, or any)
-   4. Minimum pay, with currency and per month/year (or skip)
-   5. Which countries? (or anywhere)
+   4. Pay range or minimum (e.g. 1-5k USD a month, or skip)
+   5. Which countries? (e.g. USA, UK, Qatar, UAE, or anywhere)
+   Users often answer in one line ("web dev, se, ml or wtv fits my resume, 1-5k usd, usa uk qatar uae").
+   Map it straight into the command below; anything left out defaults to any.
 3. **One command does the rest:**
    ```bash
-   python3 ~/Jovent-Swarm/scripts/jovent.py start --resume "<file>" --jobs "<titles>" \
-       --work "<remote, hybrid>" --pay "<3000 USD per month | skip>" --countries "<UK, UAE | anywhere>"
+   python3 ~/Jovent-Swarm/scripts/jovent.py start --resume "<file>" --jobs "<roles, as the user wrote them>" \
+       --work "<remote, hybrid | any>" --pay "<1-5k USD | skip>" --countries "<USA, UK, Qatar, UAE | anywhere>"
    ```
    (Uploaded file you can read but not pass as a path: save its text and use `--resume-text-file`.)
-   It builds the profile, searches the public job boards in parallel, and writes the briefs for the AI workers.
+   It builds the profile, expands short forms (SE, ML), adds roles the resume supports when the user says
+   "whatever fits", searches the public job boards in parallel, and writes the briefs for the AI workers.
    If it returns `ask_user_again`, ask only that one question again.
 4. **Run the swarm yourself, in parallel.** Dispatch one sub-agent per brief in `agent_briefs.file`, all at once,
    using whatever parallel feature you have: Claude Code's Agent tool, Codex sub-agents, Antigravity/Gemini swarm or
    sub-agents. No parallel feature: run the briefs one by one and say so. Each brief contains its own instructions.
-5. While they run, show `profile_summary` in five short lines and ask "Correct?" once
+5. While they run, show `profile_summary` in five short lines (roles, work, pay, countries, top skills) and ask
+   "Correct?" once. If pay says "period assumed", that is part of what they confirm
    (yes: `profile confirm --path all`; corrections: `profile set`).
 6. `evaluate --run <run_id> --top 15` and present the ranked jobs. The user approves the ones they like.
    Ask further questions only when an application form actually needs them.

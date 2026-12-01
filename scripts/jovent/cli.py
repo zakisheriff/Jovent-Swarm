@@ -62,6 +62,51 @@ def _arrangements(text: str | None) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+ROLE_ALIASES = {
+    "se": "Software Engineer", "swe": "Software Engineer", "sde": "Software Engineer", "software eng": "Software Engineer",
+    "ml": "Machine Learning Engineer", "ml engineer": "Machine Learning Engineer", "ai": "AI Engineer",
+    "ds": "Data Scientist", "da": "Data Analyst", "qa": "QA Engineer", "fe": "Frontend Developer",
+    "be": "Backend Developer", "fullstack": "Full Stack Developer", "full stack": "Full Stack Developer",
+    "web dev": "Web Developer", "app dev": "App Developer", "ui/ux": "UI/UX Designer", "ux": "UX Designer",
+    "devops": "DevOps Engineer", "pm": "Product Manager",
+}
+AUTO_ROLE = ("whatever", "wtv", "anything", "best", "suggest", "fits my", "match my", "my resume", "you find", "u find", "auto")
+
+ROLE_RULES = [  # (role, skills that point to it, how many needed)
+    ("Frontend Developer", {"react", "next.js", "vue", "angular", "svelte", "html", "css", "tailwind", "typescript"}, 2),
+    ("Backend Developer", {"node.js", "express", "django", "flask", "fastapi", "spring", "rails", ".net", "postgresql", "mongodb"}, 2),
+    ("Full Stack Developer", {"react", "next.js", "vue", "node.js", "express", "django", "postgresql", "mongodb"}, 3),
+    ("Machine Learning Engineer", {"machine learning", "deep learning", "pytorch", "tensorflow", "scikit-learn", "nlp", "llm"}, 2),
+    ("Data Analyst", {"data analysis", "sql", "excel", "tableau", "power bi", "pandas", "statistics"}, 2),
+    ("Mobile App Developer", {"swift", "kotlin", "flutter", "react native", "dart"}, 1),
+    ("DevOps Engineer", {"aws", "gcp", "azure", "docker", "kubernetes", "terraform", "ci/cd"}, 3),
+]
+
+
+def suggest_roles(prof: dict, limit: int = 4) -> list[str]:
+    """Roles the resume genuinely supports, strongest first. Always includes Software Engineer for tech profiles."""
+    from .text import canonical_skill
+    skills = {canonical_skill(x) for x in (P.get(prof, "professional.technical_skills") or [])}
+    scored = sorted(((len(skills & need), role) for role, need, k in ROLE_RULES if len(skills & need) >= k), reverse=True)
+    roles = [r for _, r in scored]
+    if roles:
+        roles.append("Software Engineer")
+    return list(dict.fromkeys(roles))[:limit]
+
+
+def _roles(text: str | None, prof: dict) -> tuple[list[str], list[str]]:
+    """Parse the user's roles; expand short forms; add resume-based roles when asked ("or whatever fits")."""
+    raw = (text or "").replace(" or ", ",").replace(" and ", ",")
+    wants_auto = any(w in raw.lower() for w in AUTO_ROLE)
+    roles = []
+    for p in [x.strip() for x in raw.replace(";", ",").split(",") if x.strip()]:
+        if any(w in p.lower() for w in AUTO_ROLE):
+            continue
+        roles.append(ROLE_ALIASES.get(p.lower(), p if p[:1].isupper() else p.title()))
+    suggested = suggest_roles(prof) if (wants_auto or not roles) else []
+    return list(dict.fromkeys(roles + suggested)), suggested
+
+
 def _pay(text: str | None) -> dict | None:
     if (text or "").strip().lower() in ANY_WORDS:
         return None
@@ -69,10 +114,15 @@ def _pay(text: str | None) -> dict | None:
     s = parse_salary(text)
     if not s:
         raise ValueError(f"could not read a pay amount from {text!r}; e.g. '3000 USD per month' or 'skip'")
-    if not s["currency"] or not s["period"]:
-        raise ValueError(f"pay {text!r} needs a currency and a period, e.g. '3000 USD per month' or '£45k a year'")
+    if not s["currency"]:
+        raise ValueError(f"pay {text!r} needs a currency, e.g. '1-5k USD' or '3000 GBP per month'")
+    period, assumed = s["period"], False
+    if not period:  # "1-5k USD": assume from size, show it back to the user for confirmation
+        top = s["max"]
+        period = "hour" if top < 300 else ("month" if top < 25_000 else "year")
+        assumed = True
     return {"minimum": s["min"], "preferred": s["max"] if s["max"] > s["min"] else None,
-            "currency": s["currency"], "period": s["period"]}
+            "currency": s["currency"], "period": period, "period_assumed": assumed}
 
 
 def cmd_start(store, args):
@@ -82,11 +132,8 @@ def cmd_start(store, args):
     except ValueError as e:
         out({"error": str(e), "ask_user_again": True})
         return 2
-    titles = _split(args.jobs)
-    if not titles:
-        out({"error": "say which job(s) to look for, e.g. --jobs 'Frontend Developer, React Developer'", "ask_user_again": True})
-        return 2
-    countries = [] if (args.countries or "").strip().lower() in ANY_WORDS else _split(args.countries)
+    countries = [] if (args.countries or "").strip().lower() in ANY_WORDS else [
+        c.upper() if len(c) <= 3 else c.title() for c in _split(args.countries)]
 
     # profile: import the resume, or reuse the only existing profile
     if args.resume or args.resume_text_file:
@@ -103,12 +150,16 @@ def cmd_start(store, args):
         except LookupError:
             out({"error": "no resume yet: pass --resume <file>", "ask_user_again": True})
             return 2
+    titles, suggested = _roles(args.jobs, prof)
+    if not titles:
+        out({"error": "could not find roles in the resume; ask which job roles to look for", "ask_user_again": True})
+        return 2
     prefs = prof["preferences"]
     prefs["target_titles"] = titles
     prefs["work_arrangements"] = work
     prefs["preferred_countries"] = countries
     if pay:
-        prefs["salary"] = pay
+        prefs["salary"] = {k: v for k, v in pay.items() if k != "period_assumed"}
     v = P.validate(prof)
     if not v["valid"]:
         out({"error": "profile invalid", "details": v["errors"]})
@@ -122,8 +173,11 @@ def cmd_start(store, args):
         "years_experience": g("professional.years_experience"),
         "top_skills": (g("professional.technical_skills") or [])[:10],
         "latest_role": (exp[0].splitlines()[0][:120] if exp else None),
-        "looking_for": titles, "work": work or ["any"], "countries": countries or ["anywhere"],
-        "minimum_pay": (f"{pay['minimum']:,.0f} {pay['currency']}/{pay['period']}" if pay else "not set"),
+        "looking_for": titles, "suggested_from_resume": suggested,
+        "work": work or ["any"], "countries": countries or ["anywhere"],
+        "pay": (f"{pay['minimum']:,.0f}" + (f"-{pay['preferred']:,.0f}" if pay.get("preferred") else "")
+                + f" {pay['currency']}/{pay['period']}" + (" (period assumed, confirm)" if pay["period_assumed"] else "")
+                if pay else "not set"),
     }
     result = {"candidate_id": prof["candidate_id"], "profile_summary": summary,
               "confirm_with_user": "Show profile_summary in 5 short lines and ask 'Correct?' once. On yes: profile confirm --path all."}
@@ -132,7 +186,7 @@ def cmd_start(store, args):
         return 0
 
     orch = Orchestrator(store)
-    req = {"queries": titles, "scale": args.scale, "target_jobs": args.target_jobs, "refresh": args.refresh}
+    req = {"queries": titles, "max_queries": 8, "scale": args.scale, "target_jobs": args.target_jobs, "refresh": args.refresh}
     run = orch.create_run(prof, req, "discover")
     stats = orch.run_adapter_tasks(run["run_id"])
     briefs = orch.claim_agent_tasks(run["run_id"])
@@ -544,9 +598,9 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("start", help="first run: resume + 5 answers -> profile + swarm search, in one step")
     st.add_argument("--resume", help="resume file (PDF, DOCX, TXT, MD)")
     st.add_argument("--resume-text-file", help="resume text the agent already extracted")
-    st.add_argument("--jobs", required=True, help="job titles, comma separated")
+    st.add_argument("--jobs", default="", help="job roles, comma separated; add 'or whatever fits my resume' to include resume-based roles")
     st.add_argument("--work", default="any", help="remote, hybrid, onsite (any mix) or any")
-    st.add_argument("--pay", default="skip", help="minimum pay, e.g. '3000 USD per month', or skip")
+    st.add_argument("--pay", default="skip", help="pay range or minimum, e.g. '1-5k USD', '3000 USD per month', or skip")
     st.add_argument("--countries", default="anywhere", help="countries/regions, comma separated, or anywhere")
     st.add_argument("--scale", choices=list(SCALES))
     st.add_argument("--target-jobs", type=int, default=30)
