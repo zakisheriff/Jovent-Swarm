@@ -158,7 +158,7 @@ Paste this into Claude Code, Codex, Antigravity, Cursor or any agent with shell 
 Install the Jovent Swarm skill from https://github.com/zakisheriff/Jovent-Swarm and find me jobs.
 ```
 
-Your agent installs the skill and asks five things in one message: your resume, the jobs you want, remote/hybrid/onsite, minimum pay, and which countries. Then the swarm runs on its own. That's it.
+Your agent installs the skill and asks six things in one message: your resume, the job roles, remote/hybrid/onsite, pay, which countries, and how many jobs to find. Then the swarm runs on its own. That's it.
 
 ### 2. Or Install Manually
 

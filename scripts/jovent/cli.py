@@ -125,6 +125,13 @@ def _pay(text: str | None) -> dict | None:
             "currency": s["currency"], "period": period, "period_assumed": assumed}
 
 
+def _count(text) -> int:
+    """'50', '100 jobs', 'any' -> int (default 30, max 300)."""
+    import re as _re
+    m = _re.search(r"\d+", str(text or ""))
+    return max(5, min(300, int(m.group()))) if m else 30
+
+
 def cmd_start(store, args):
     """One-shot onboarding + search from the five first-run answers."""
     try:
@@ -174,7 +181,7 @@ def cmd_start(store, args):
         "top_skills": (g("professional.technical_skills") or [])[:10],
         "latest_role": (exp[0].splitlines()[0][:120] if exp else None),
         "looking_for": titles, "suggested_from_resume": suggested,
-        "work": work or ["any"], "countries": countries or ["anywhere"],
+        "work": work or ["any"], "countries": countries or ["anywhere"], "jobs_wanted": _count(args.count),
         "pay": (f"{pay['minimum']:,.0f}" + (f"-{pay['preferred']:,.0f}" if pay.get("preferred") else "")
                 + f" {pay['currency']}/{pay['period']}" + (" (period assumed, confirm)" if pay["period_assumed"] else "")
                 if pay else "not set"),
@@ -186,21 +193,28 @@ def cmd_start(store, args):
         return 0
 
     orch = Orchestrator(store)
-    req = {"queries": titles, "max_queries": 8, "scale": args.scale, "target_jobs": args.target_jobs, "refresh": args.refresh}
+    n = _count(args.count)
+    req = {"queries": titles, "max_queries": 6 if n <= 30 else 8 if n <= 60 else 10 if n <= 100 else 12,
+           "per_task_limit": min(60, max(15, n // 2)), "scale": args.scale, "target_jobs": n, "refresh": args.refresh,
+           "agent_sources": ["web_search", "company_careers"] + (["linkedin", "indeed", "wellfound"] if n >= 50 else [])}
     run = orch.create_run(prof, req, "discover")
     stats = orch.run_adapter_tasks(run["run_id"])
     briefs = orch.claim_agent_tasks(run["run_id"])
     briefs_path = store.home / "runs" / f"{run['run_id']}.briefs.json"
     briefs_path.write_text(json.dumps(briefs, indent=2))
     result.update({
-        "run_id": run["run_id"], "concurrency": run["concurrency"],
+        "run_id": run["run_id"], "jobs_wanted": n, "concurrency": run["concurrency"], "scale": run["scale"],
         "public_boards": {"tasks_done": stats["done"], "tasks_failed": stats["failed"],
                           "jobs_found": len(orch.load(run["run_id"])["job_ids"])},
         "agent_briefs": {"count": len(briefs), "file": str(briefs_path)},
         "next": [
-            "Dispatch ONE parallel sub-agent per brief in agent_briefs.file using your own parallel feature "
-            "(Claude Code Agent tool, Codex sub-agents, Antigravity/Gemini swarm, ...). Do it yourself; never ask the user to.",
-            f"When they finish: evaluate --run {run['run_id']} --top 15",
+            "Do this now, automatically, without asking the user: dispatch ONE sub-agent per brief in agent_briefs.file, "
+            "all in parallel, using your own parallel feature (Claude Code Agent tool, Codex sub-agents, Antigravity/Gemini "
+            "swarm or sub-agents). Each brief is self-contained. Never ask the user to start agents or type /swarm.",
+            f"Then: run claim --run {run['run_id']} for any remaining tasks and dispatch those too, until run progress shows none pending.",
+            f"When they finish: evaluate --run {run['run_id']} --top {n}",
+            f"If fewer than {n} good jobs come back, start another round yourself: run create --query <more roles or "
+            f"nearby titles> then the same steps. Stop when you reach {n} or sources run dry, and say which.",
             "Show the ranked jobs. The user approves with: decide approve --job <id>",
         ],
     })
@@ -603,7 +617,7 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("--pay", default="skip", help="pay range or minimum, e.g. '1-5k USD', '3000 USD per month', or skip")
     st.add_argument("--countries", default="anywhere", help="countries/regions, comma separated, or anywhere")
     st.add_argument("--scale", choices=list(SCALES))
-    st.add_argument("--target-jobs", type=int, default=30)
+    st.add_argument("--count", default="30", help="how many jobs to find, e.g. 50 or 100 (default 30)")
     st.add_argument("--refresh", action="store_true")
     st.add_argument("--no-search", action="store_true", help="only build the profile")
 

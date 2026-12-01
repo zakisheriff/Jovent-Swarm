@@ -8,7 +8,7 @@ Paste this into any AI coding agent with shell access:
 
 "Install the Jovent Swarm skill from https://github.com/zakisheriff/Jovent-Swarm and find me jobs."
 
-The agent installs the skill and asks five questions in one message: the resume, the jobs wanted, remote/hybrid/onsite, minimum pay and which countries. Then the swarm searches automatically using the agent's own parallel sub-agents and shows ranked jobs. The user never types any other command.
+The agent installs the skill and asks six questions in one message: the resume, the job roles, remote/hybrid/onsite, pay, which countries and how many jobs to find (e.g. 50 or 100). Then the swarm searches automatically using the agent's own parallel sub-agents and shows ranked jobs. The user never types any other command.
 
 ## What it does
 

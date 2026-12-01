@@ -105,3 +105,17 @@ class StartRolesAndPay(CLI):
         code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), "--jobs", "Developer",
                                  "--pay", "60k gbp", "--no-search")
         self.assertIn("GBP/year (period assumed", res["profile_summary"]["pay"])
+
+
+class StartCount(CLI):
+    def test_count_parsing(self):
+        from jovent.cli import _count
+        self.assertEqual(_count("100 jobs"), 100)
+        self.assertEqual(_count("50"), 50)
+        self.assertEqual(_count("any"), 30)
+        self.assertEqual(_count("5000"), 300)
+
+    def test_count_in_summary(self):
+        code, res = self.run_cli("start", "--resume", str(FIXTURES / "resume.md"), "--jobs", "Developer",
+                                 "--count", "100 jobs", "--no-search")
+        self.assertEqual(res["profile_summary"]["jobs_wanted"], 100)

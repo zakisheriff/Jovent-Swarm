@@ -26,30 +26,35 @@ The user should only ever paste one line. Everything else is your job. Never ask
    exists). If your agent loads skills from `~/.claude/skills` or `~/.codex/skills`, also run
    `bash ~/Jovent-Swarm/scripts/install.sh all`. Any other agent (Antigravity, Gemini, Cursor, ...) just follows this
    file. Do not narrate the setup.
-2. **Ask exactly these five things, in ONE short message**, nothing before it:
+2. **Ask exactly these six things, in ONE short message**, nothing before it:
    1. Your resume (upload it or give the file path)
    2. Which job roles? (e.g. web developer, frontend, SE, ML, or "whatever fits my resume")
    3. Remote, hybrid or onsite? (any mix, or any)
    4. Pay range or minimum (e.g. 1-5k USD a month, or skip)
    5. Which countries? (e.g. USA, UK, Qatar, UAE, or anywhere)
-   Users often answer in one line ("web dev, se, ml or wtv fits my resume, 1-5k usd, usa uk qatar uae").
+   6. How many jobs should I find? (e.g. 50 or 100, default 30)
+   Users often answer in one line ("web dev, se, ml or wtv fits my resume, 1-5k usd, usa uk qatar uae, 100 jobs").
    Map it straight into the command below; anything left out defaults to any.
 3. **One command does the rest:**
    ```bash
    python3 ~/Jovent-Swarm/scripts/jovent.py start --resume "<file>" --jobs "<roles, as the user wrote them>" \
-       --work "<remote, hybrid | any>" --pay "<1-5k USD | skip>" --countries "<USA, UK, Qatar, UAE | anywhere>"
+       --work "<remote, hybrid | any>" --pay "<1-5k USD | skip>" --countries "<USA, UK, Qatar, UAE | anywhere>" --count "<50 | 100 | 30>"
    ```
    (Uploaded file you can read but not pass as a path: save its text and use `--resume-text-file`.)
    It builds the profile, expands short forms (SE, ML), adds roles the resume supports when the user says
    "whatever fits", searches the public job boards in parallel, and writes the briefs for the AI workers.
    If it returns `ask_user_again`, ask only that one question again.
-4. **Run the swarm yourself, in parallel.** Dispatch one sub-agent per brief in `agent_briefs.file`, all at once,
-   using whatever parallel feature you have: Claude Code's Agent tool, Codex sub-agents, Antigravity/Gemini swarm or
-   sub-agents. No parallel feature: run the briefs one by one and say so. Each brief contains its own instructions.
+4. **Run the swarm automatically, right away. Never ask permission and never ask the user to start anything.**
+   Dispatch one sub-agent per brief in `agent_briefs.file`, all in the same turn, using whatever parallel feature
+   you have: Claude Code's Agent tool, Codex sub-agents, Antigravity/Gemini swarm or sub-agents. Then
+   `run claim --run <run_id>` for the remaining tasks and dispatch those, until `run progress` shows none pending.
+   No parallel feature at all: run the briefs one by one and say so. Each brief contains its own instructions.
+   The `--count` you passed sized the swarm (up to 15 jobs small, up to 60 standard, up to 150 large); if `evaluate` returns fewer jobs
+   than asked, run another round with broader or nearby roles until you reach the count or the sources run dry.
 5. While they run, show `profile_summary` in five short lines (roles, work, pay, countries, top skills) and ask
    "Correct?" once. If pay says "period assumed", that is part of what they confirm
    (yes: `profile confirm --path all`; corrections: `profile set`).
-6. `evaluate --run <run_id> --top 15` and present the ranked jobs. The user approves the ones they like.
+6. `evaluate --run <run_id> --top <count>` and present the ranked jobs. The user approves the ones they like.
    Ask further questions only when an application form actually needs them.
 
 ## Non-negotiable rules
