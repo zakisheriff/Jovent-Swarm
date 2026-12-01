@@ -1,0 +1,33 @@
+{
+  "candidate_id": "cand_example",
+  "answers": [
+    {
+      "id": "ans_example1",
+      "question": "What is your notice period?",
+      "normalized": "notice period",
+      "answer": "Immediately available",
+      "answer_type": "availability",
+      "options": null,
+      "source": "user",
+      "verified": true,
+      "sensitive_category": "availability",
+      "last_confirmed": "2026-12-01T10:00:00+00:00"
+    },
+    {
+      "id": "ans_example2",
+      "question": "What are your salary expectations?",
+      "normalized": "expectations salary",
+      "answer": {
+        "amount": 3500,
+        "currency": "USD",
+        "period": "month"
+      },
+      "answer_type": "salary",
+      "options": null,
+      "source": "user",
+      "verified": false,
+      "sensitive_category": "salary",
+      "last_confirmed": null
+    }
+  ]
+}

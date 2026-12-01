@@ -1,0 +1,56 @@
+{
+  "application_id": "app_<idempotency_key>",
+  "idempotency_key": "<sha256(candidate_id, canonical_url)[:20]>",
+  "candidate_id": "cand_example",
+  "job_id": "job_678dea9cabcaef",
+  "company": "Example Co",
+  "position": "Frontend Developer",
+  "application_url": "https://jobs.lever.co/example/123",
+  "status": "awaiting_submission_approval",
+  "match": {
+    "overall": 82.5,
+    "passes_hard_filters": true
+  },
+  "job_approval": {
+    "content_hash": "707ab383070edba0706c",
+    "approved_at": "2026-12-01T10:00:00+00:00",
+    "approved_by": "user"
+  },
+  "documents": {
+    "resume": {
+      "path": "~/.jovent-swarm/documents/cand_example/<job_id>/resume-<v>.md",
+      "sha256": "<sha256>"
+    },
+    "cover_letter": {
+      "path": "...",
+      "sha256": "<sha256>"
+    }
+  },
+  "answers_used": [
+    {
+      "question": "What is your notice period?",
+      "answer_id": "ans_x",
+      "answer": "Immediately available"
+    }
+  ],
+  "missing_fields": [],
+  "quality_review": {
+    "passed": true,
+    "issues": [],
+    "package_hash": "<package_hash>"
+  },
+  "final_approval": null,
+  "submission_attempts": [],
+  "submission": null,
+  "follow_up_date": null,
+  "recruiter": null,
+  "notes": [],
+  "history": [
+    {
+      "at": "...",
+      "from": "matched",
+      "to": "approved",
+      "note": "job approved by user"
+    }
+  ]
+}

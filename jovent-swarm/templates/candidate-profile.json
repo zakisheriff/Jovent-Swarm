@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "candidate_id": "cand_example",
+  "created_at": "2026-12-01T00:00:00+00:00",
+  "updated_at": "2026-12-01T00:00:00+00:00",
+  "source_documents": [],
+  "personal": {
+    "full_name": {
+      "value": "Jane Doe",
+      "provenance": "verified",
+      "confidence": 1.0,
+      "updated_at": "2026-12-01T00:00:00+00:00"
+    },
+    "email": {
+      "value": "jane@example.com",
+      "provenance": "verified",
+      "confidence": 1.0,
+      "updated_at": "2026-12-01T00:00:00+00:00"
+    },
+    "phone": null,
+    "country": null,
+    "location": null,
+    "linkedin": null,
+    "github": null,
+    "portfolio": null,
+    "website": null
+  },
+  "professional": {
+    "summary": null,
+    "years_experience": {
+      "value": 2.5,
+      "provenance": "ai_extracted",
+      "confidence": 0.5,
+      "updated_at": "2026-12-01T00:00:00+00:00"
+    },
+    "experience": [],
+    "education": [],
+    "projects": [],
+    "technical_skills": [
+      {
+        "value": "react",
+        "provenance": "verified",
+        "confidence": 1.0,
+        "updated_at": "2026-12-01T00:00:00+00:00"
+      },
+      {
+        "value": "node.js",
+        "provenance": "ai_extracted",
+        "confidence": 0.75,
+        "updated_at": "2026-12-01T00:00:00+00:00"
+      }
+    ],
+    "soft_skills": [],
+    "certifications": [],
+    "achievements": [],
+    "languages": [],
+    "internships": []
+  },
+  "preferences": {
+    "target_titles": [
+      "Frontend Developer"
+    ],
+    "target_industries": [],
+    "excluded_industries": [],
+    "preferred_countries": [],
+    "excluded_countries": [],
+    "excluded_companies": [],
+    "work_arrangements": [
+      "remote"
+    ],
+    "employment_types": [
+      "full_time"
+    ],
+    "salary": {
+      "minimum": 3000,
+      "preferred": 4000,
+      "currency": "USD",
+      "period": "month"
+    },
+    "working_hours": {
+      "preferred": null,
+      "max_hours_per_week": null,
+      "flexible_required": null
+    },
+    "timezone": "UTC+5:30",
+    "max_timezone_offset_hours": null,
+    "seniority_levels": [],
+    "max_required_years": null,
+    "relocation": null,
+    "work_authorization": {
+      "authorized_countries": [],
+      "requires_sponsorship": null
+    },
+    "exclude_keywords": []
+  },
+  "matching": {
+    "weights": {
+      "skills": 30,
+      "experience": 20,
+      "responsibilities": 15,
+      "salary": 15,
+      "hours_timezone": 10,
+      "location": 5,
+      "education": 5
+    },
+    "hard_filters": {
+      "min_salary": true,
+      "work_arrangement": true,
+      "employment_type": true,
+      "excluded_countries": true,
+      "excluded_industries": true,
+      "excluded_companies": true,
+      "max_required_years": true,
+      "work_authorization": true,
+      "exclude_keywords": true
+    }
+  }
+}

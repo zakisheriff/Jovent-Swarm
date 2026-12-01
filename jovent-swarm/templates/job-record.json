@@ -1,0 +1,64 @@
+{
+  "title": "Frontend Developer",
+  "company": "Example Co",
+  "url": "https://jobs.lever.co/example/123",
+  "apply_url": "https://jobs.lever.co/example/123",
+  "description": "Full-time remote role. 2+ years of experience with React and TypeScript. Nice to have: Next.js.",
+  "location": "Remote (APAC)",
+  "country": null,
+  "work_arrangement": "remote",
+  "employment_type": "full_time",
+  "salary": {
+    "min": 3500.0,
+    "max": 4500.0,
+    "currency": "USD",
+    "period": "month",
+    "raw": "$3,500 - $4,500 per month",
+    "uncertain": false
+  },
+  "required_skills": [
+    "react",
+    "typescript"
+  ],
+  "preferred_skills": [
+    "next.js"
+  ],
+  "experience_years_min": 2,
+  "experience_years_max": null,
+  "seniority": null,
+  "education": null,
+  "working_hours": null,
+  "timezone": "UTC+8",
+  "date_posted": null,
+  "deadline": null,
+  "application_method": "external_url",
+  "source": "lever",
+  "source_id": "123",
+  "tags": [],
+  "canonical_url": "https://jobs.lever.co/example/123",
+  "fingerprint": "4956280f9c3c6e3a",
+  "job_id": "job_678dea9cabcaef",
+  "content_hash": "707ab383070edba0706c",
+  "derived_fields": [
+    "work_arrangement",
+    "employment_type",
+    "required_skills",
+    "preferred_skills",
+    "experience_years_min"
+  ],
+  "verification": {
+    "status": "unverified",
+    "checks": [],
+    "flags": []
+  },
+  "sources_seen": [
+    {
+      "source": "lever",
+      "url": "https://jobs.lever.co/example/123"
+    }
+  ],
+  "status": "discovered",
+  "discovered_at": "2026-12-01T00:00:00+00:00",
+  "last_checked": null,
+  "match": null
+}
