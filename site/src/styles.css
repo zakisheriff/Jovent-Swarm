@@ -1,0 +1,65 @@
+:root {
+  --bg: #0b0a09;
+  --ink: #f4efe6;
+  --muted: #8f8778;
+  --honey: #f6c445;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pixel: "Silkscreen", var(--mono);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+#root { display: grid; place-items: center; height: 100dvh; }
+canvas#swarm { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+.hero {
+  position: relative; z-index: 2;
+  width: min(560px, 90vw);
+  text-align: center;
+}
+h1 {
+  font-family: var(--pixel); font-weight: 400;
+  font-size: clamp(28px, 6vw, 52px); line-height: 1; white-space: nowrap;
+  color: var(--honey);
+  text-shadow: 0 3px 0 #6b4a0c, 0 0 0 transparent;
+  transition: text-shadow .25s ease;
+}
+.hero.fed h1 { text-shadow: 0 3px 0 #6b4a0c, 0 0 28px rgba(246, 196, 69, 0.55); }
+.tag {
+  margin-top: clamp(10px, 1.8vh, 16px);
+  font-size: clamp(13px, 1.7vw, 15px); opacity: .85;
+  text-shadow: 0 1px 12px var(--bg);
+}
+
+.prompt {
+  margin-top: clamp(18px, 3vh, 26px);
+  text-shadow: 0 1px 12px var(--bg), 0 0 4px var(--bg);
+  font-size: clamp(12px, 1.5vw, 13.5px); line-height: 1.6; color: #e6dfd2;
+  user-select: all; overflow-wrap: anywhere;
+}
+.prompt b { color: var(--honey); font-weight: 500; }
+
+.actions {
+  margin-top: clamp(16px, 2.8vh, 22px);
+  display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: nowrap;
+}
+.actions .copy { color: #1a1205; font-weight: 600; }
+.actions button, .actions a { font-family: var(--mono); white-space: nowrap; }
+
+.agents {
+  margin-top: clamp(14px, 2.4vh, 20px);
+  font-size: clamp(10px, 2.6vw, 11.5px); color: var(--muted); white-space: nowrap;
+  text-shadow: 0 1px 10px var(--bg);
+}
+
+@media (max-width: 480px) {
+  .actions { flex-wrap: wrap; }
+  .actions .copy { width: 100%; justify-content: center; }
+  .agents { white-space: normal; }
+}
+@media (max-height: 560px) { .agents { display: none; } }

@@ -135,7 +135,7 @@ Jovent-Swarm/                      # The repo IS the skill
 │       ├── verification.py    # Liveness + fraud checks
 │       ├── documents.py       # Tailored resumes + claim checker
 │       └── applications.py    # Approval gates, idempotency, tracking
-├── site/                          # Landing page (joventswarm.theatom.lk)
+├── site/                          # Landing page — Vite + React + @zakisheriff/liquid-glass
 ├── examples/                      # Sample resume
 └── tests/                     # 79 mocked tests
 ```
