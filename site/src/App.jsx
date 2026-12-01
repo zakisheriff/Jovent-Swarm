@@ -60,7 +60,7 @@ export default function App() {
             aria-expanded={full}
             aria-label="Jovent: Job Venture Agent"
           >
-            Jo<span className="grow g1">b </span>Ven<span className="grow g2">ture Agen</span>t
+            Jo<span className="grow g1">b </span>Ve<span className="grow g2">nture Age</span>nt
           </button>{" "}
           Swarm
         </h1>
