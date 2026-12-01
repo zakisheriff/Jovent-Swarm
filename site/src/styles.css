@@ -59,14 +59,13 @@ h1 {
 
 .agents {
   margin-top: clamp(14px, 2.4vh, 20px);
-  font-size: clamp(10px, 2.6vw, 11.5px); color: var(--muted); white-space: nowrap;
+  font-size: min(11.5px, 2.45vw); color: var(--muted); white-space: nowrap; letter-spacing: 0;
   text-shadow: 0 1px 10px var(--bg);
 }
 
 @media (max-width: 480px) {
   .actions { gap: 8px; }
   .actions button, .actions a { font-size: 12px; }
-  .agents { white-space: normal; }
 }
 @media (max-height: 560px) { .agents { display: none; } }
 
