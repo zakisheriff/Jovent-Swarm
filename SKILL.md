@@ -13,9 +13,25 @@ A central orchestrator (you) plans the work, a deterministic engine (`scripts/jo
 everything that must be reliable, and parallel sub-agents do the judgement work.
 
 ```bash
-J="python3 ~/.claude/skills/jovent-swarm/scripts/jovent.py"   # or ~/.codex/skills/jovent-swarm
+J="python3 ~/Jovent-Swarm/scripts/jovent.py"   # or ~/.claude/skills/jovent-swarm/scripts/jovent.py
 $J doctor                                           # first run: check environment + integrations
 ```
+
+## First run — someone pasted the GitHub URL (any agent)
+
+1. **Install quietly.** `git clone https://github.com/zakisheriff/Jovent-Swarm ~/Jovent-Swarm` (or `git pull` if it
+   exists). If your agent loads skills from `~/.claude/skills` or `~/.codex/skills`, run
+   `bash ~/Jovent-Swarm/scripts/install.sh all`. Any other agent (Antigravity, Cursor, Gemini, ...): just keep this
+   SKILL.md as your instructions and use `python3 ~/Jovent-Swarm/scripts/jovent.py`. Don't narrate the setup.
+2. **Ask everything in ONE short message** — nothing else before the search:
+   1. Your resume — upload it or give the file path.
+   2. What job(s) are you looking for?
+   3. Remote, hybrid or onsite? (any mix)
+   4. Which countries or regions?
+   Optional in the same message: "Minimum salary? (skip if you don't mind)".
+3. Import the resume, store the answers as preferences, show a 5-line profile summary and ask "Correct?" once.
+   Then search immediately (DISCOVER) and present the ranked jobs. Ask further questions only when an application
+   form actually needs them.
 
 ## Non-negotiable rules
 

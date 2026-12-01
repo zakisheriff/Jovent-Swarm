@@ -15,14 +15,14 @@
 
 <br />
 
-<a href="https://github.com/zakisheriff/Jovent-Swarm">
-<img src="https://img.shields.io/badge/Get%20the%20Skill-Click%20Here-0071e3?style=for-the-badge&logo=github&logoColor=white" height="50" />
+<a href="https://joventswarm.theatom.lk">
+<img src="https://img.shields.io/badge/Get%20the%20Skill-Click%20Here-0071e3?style=for-the-badge&logo=safari&logoColor=white" height="50" />
 </a>
 
 <br />
 <br />
 
-**[Part of Jovent — Your AI Job Agent](https://github.com/zakisheriff/Jovent-Swarm)**
+**[Visit Live Site: https://joventswarm.theatom.lk](https://joventswarm.theatom.lk)**
 
 </div>
 
@@ -135,7 +135,8 @@ Jovent-Swarm/                      # The repo IS the skill
 │       ├── verification.py    # Liveness + fraud checks
 │       ├── documents.py       # Tailored resumes + claim checker
 │       └── applications.py    # Approval gates, idempotency, tracking
-├── examples/                  # Sample resume
+├── site/                          # Landing page (joventswarm.theatom.lk)
+├── examples/                      # Sample resume
 └── tests/                     # 79 mocked tests
 ```
 
@@ -151,11 +152,13 @@ Jovent-Swarm/                      # The repo IS the skill
 
 ### 1. Easiest: Let Your AI Agent Install It
 
-Paste this into Claude Code, Codex or any agent with shell access:
+Paste this into Claude Code, Codex, Antigravity, Cursor or any agent with shell access (or copy it from [joventswarm.theatom.lk](https://joventswarm.theatom.lk)):
 
 ```
-Install the agent skill from https://github.com/zakisheriff/Jovent-Swarm — clone it and run scripts/install.sh, then use it to find jobs for me.
+Install the Jovent Swarm skill from https://github.com/zakisheriff/Jovent-Swarm and find me jobs.
 ```
+
+Your agent installs the skill and then asks four things: your resume, the job you want, remote/hybrid/onsite, and which countries. That's it.
 
 ### 2. Or Install Manually
 
