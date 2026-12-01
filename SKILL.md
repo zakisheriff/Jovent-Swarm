@@ -45,9 +45,12 @@ The user should only ever paste one line. Everything else is your job. Never ask
    "whatever fits", searches the public job boards in parallel, and writes the briefs for the AI workers.
    If it returns `ask_user_again`, ask only that one question again.
 4. **Run the swarm automatically, right away. Never ask permission and never ask the user to start anything.**
-   Dispatch one sub-agent per brief in `agent_briefs.file`, all in the same turn, using whatever parallel feature
-   you have: Claude Code's Agent tool, Codex sub-agents, Antigravity/Gemini swarm or sub-agents. Then
-   `run claim --run <run_id>` for the remaining tasks and dispatch those, until `run progress` shows none pending.
+   Dispatch one sub-agent per brief in `agent_briefs.file`, all in the same turn, using the runtime's native
+   multi-agent feature:
+   - **Antigravity**: you **must** call the native `swarm` tool (`swarm(action="title", ...)` then `swarm(action="add", ...)` for each brief) instead of `invoke_subagent`.
+   - **Claude Code**: use the `Agent` tool in parallel.
+   - **Codex**: use Codex sub-agents if exposed, otherwise run sequentially and say so.
+   Then `run claim --run <run_id>` for the remaining tasks and dispatch those, until `run progress` shows none pending.
    No parallel feature at all: run the briefs one by one and say so. Each brief contains its own instructions.
    The `--count` you passed sized the swarm (up to 15 jobs small, up to 60 standard, up to 150 large); if `evaluate` returns fewer jobs
    than asked, run another round with broader or nearby roles until you reach the count or the sources run dry.

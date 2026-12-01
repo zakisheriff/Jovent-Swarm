@@ -2,10 +2,9 @@
 
 ## Runtime findings (inspected 2026-12-01)
 
-- **`/swarm` does not exist** in this environment: not a Claude Code built-in, not an installed skill/plugin, not a
-  Codex skill. Jovent Swarm therefore does not depend on it. If a `/swarm` skill is installed later, it can consume the
-  same briefs (`run claim` output): the task board is runtime-agnostic.
-- **Claude Code** (primary runtime): the **Agent tool** spawns sub-agents. Several Agent calls in one assistant
+- **Antigravity**: the native **`swarm` tool** is the required orchestration mechanism. You **must** call `swarm(action="title", ...)` and `swarm(action="add", ...)` (one worker per brief, or `tasks` for sharded slices) rather than `invoke_subagent`. Antigravity's `swarm` tool allows skills that explicitly instruct calling it to start a swarm directly without requiring the user to type `/swarm`.
+- **Claude Code** (and **Codex**): `/swarm` does not exist as a built-in, skill, or plugin in Claude Code or Codex, so Jovent Swarm does not depend on it there.
+- **Claude Code**: the **Agent tool** spawns sub-agents. Several Agent calls in one assistant
   message run concurrently; each returns a final report. Sub-agents inherit shell + web tools, so they can call
   `jovent.py ingest/fail` themselves. Use `subagent_type: "general-purpose"` and optionally `model: "haiku"`/`"sonnet"`
   for cheap discovery/verification workers.
