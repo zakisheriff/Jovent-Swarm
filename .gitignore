@@ -5,3 +5,10 @@ __pycache__/
 *.local.json
 .env
 .claude/settings.local.json
+
+# screenshots / images dropped into the folder
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.heic

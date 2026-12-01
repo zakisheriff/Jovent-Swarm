@@ -1,0 +1,6 @@
+interface:
+  display_name: "Jovent Swarm"
+  short_description: "Swarm-powered job discovery, matching and approval-gated applications"
+  default_prompt: "Use $jovent-swarm to find jobs that match my resume and preferences."
+policy:
+  allow_implicit_invocation: true
