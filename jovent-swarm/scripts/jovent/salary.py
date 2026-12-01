@@ -37,7 +37,7 @@ _PERIOD_RE = [
     ("month", r"(per|a|/)\s*(month|mo|mth)\b|monthly|/m\b|pcm\b|p\.?m\.?\b"),
     ("year", r"(per|a|/)\s*(year|yr|annum)\b|annual(ly)?|yearly|p\.?a\.?\b|/y\b|/yr\b"),
 ]
-_AMOUNT = r"(\d{1,3}(?:[,\s]\d{3})+|\d+(?:\.\d+)?)\s*([kKmM])?"
+_AMOUNT = r"(\d{1,3}(?:[,\s]\d{3})+|\d+(?:\.\d+)?)\s*([kKmM])?(?![a-zA-Z])"
 
 
 def _num(s: str, suffix: str | None) -> float:
