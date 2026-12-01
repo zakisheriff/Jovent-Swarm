@@ -2,39 +2,64 @@
 export function startSwarm(canvas, hiveEl, onDeliver) {
   const ctx = canvas.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const PX = innerWidth < 640 ? 3 : 4; // sprite pixel size
+  const PX = innerWidth < 640 ? 2 : 3; // sprite pixel size
 
-  // 16x11 pixel bee, facing right. K outline, B body, D stripe, W/w wings, E eye, S stinger, L legs
+  // 22x17 chubby pixel bee, head on the right. Two wing frames for flapping.
+  // K outline, L/B/S body light/base/shade, D/X stripe/stripe shade, E eye, H eye glint,
+  // C cheek, A antenna tip, W/w/g wing light/mid/shadow.
   const BODY = [
-    "..KKKKKKKKKKK...",
-    ".KBBDDBBDDBBBK..",
-    "SKBBDDBBDDBBEEK.",
-    "SKBBDDBBDDBBEKK.",
-    ".KBBDDBBDDBBBK..",
-    "..KKKKKKKKKKK...",
-    "...K..K...K.....",
+    "....KKKDDLLDDLLLKK....",
+    "...KLLLDDLLDDLLLLLK...",
+    "..KLLLLDDLLDDLLLLLLK..",
+    ".KBBBBBDDBBDDBBBBBBBK.",
+    ".KBBBBBDDBBDDBBBEHBBK.",
+    ".KBBBBBDDBBDDBBBEEBBK.",
+    "KKBBBBBDDBBDDBBBBBCCK.",
+    ".KBBBBBDDBBDDBBBBBBBK.",
+    "..KSSSSXXSSXXSSSSSSK..",
+    "...KSSSXXSSXXSSSSSK...",
+    "....KKKXXSSXXSSKKK....",
+    ".......KKKKKKKK.......",
   ];
-  const WINGS_UP = ["....WWW.........", "...WWWWW........", "...WWWWWw.......", "....WWWw........"];
-  const WINGS_DN = ["................", "................", "...WWWWWw.......", "..WWWWWWw......."];
+  const WINGS_UP = [
+    "........gWWw.wWw......",
+    ".......gWWWWWwWWWw....",
+    "......gWWWWWWWWWWw..A.",
+    "......ggWWWWWWWWww.K..",
+    ".......ggwwwWWwwwgK...",
+  ];
+  const WINGS_DN = [
+    "....................A.",
+    "...................K..",
+    "........gWWWwWWWw.K...",
+    ".....ggWWWWWWWWWWwK...",
+    "......gggwwwwwwwwgK...",
+  ];
   const PALETTES = [
-    ["#f6c445", "#3a2410"], ["#ef6fa8", "#4a1430"], ["#5fb8f0", "#123049"],
-    ["#7ee0a1", "#14402a"], ["#a78bfa", "#2a1d5c"], ["#f08a5d", "#4a1d0c"],
+    { B: "#f6c445", L: "#ffe27a", S: "#d69628", D: "#462a10", X: "#321e0a" }, // honey
+    { B: "#e85aa8", L: "#f78cc6", S: "#b83c84", D: "#4a1436", X: "#360e28" }, // pink
+    { B: "#4fb0ec", L: "#86cdf6", S: "#2f86c4", D: "#123049", X: "#0c2236" }, // blue
+    { B: "#6fd99a", L: "#a2ecc0", S: "#45b071", D: "#14402a", X: "#0d2e1e" }, // mint
+    { B: "#a07cf6", L: "#c3a8fb", S: "#7a55d6", D: "#2a1d5c", X: "#1e1444" }, // violet
+    { B: "#f08a5d", L: "#f8b08e", S: "#c9663c", D: "#4a1d0c", X: "#361408" }, // coral
   ];
-  const BASE = { K: "#0d0c0b", W: "#e4ebf2", w: "#9aa6b4", E: "#ffffff", S: "#0d0c0b", L: "#0d0c0b" };
+  const BASE = { K: "#1a140e", E: "#14100c", H: "#ffffff", C: "#ff8c96", A: "#1a140e",
+                 W: "#ecf2f8", w: "#becad8", g: "#96a2b2" };
 
   function sprite(rows, pal) {
     const c = document.createElement("canvas");
-    c.width = 16 * PX; c.height = rows.length * PX;
+    c.width = 22 * PX; c.height = rows.length * PX;
     const g = c.getContext("2d");
     rows.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch === ".") return;
-      g.fillStyle = ch === "B" ? pal[0] : ch === "D" ? pal[1] : BASE[ch];
+      const col = pal[ch] || BASE[ch];
+      if (!col) return;
+      g.fillStyle = col;
       g.fillRect(x * PX, y * PX, PX, PX);
     }));
     return c;
   }
   const SPRITES = PALETTES.map(p => [sprite([...WINGS_UP, ...BODY], p), sprite([...WINGS_DN, ...BODY], p)]);
-  const BW = 16 * PX, BH = 11 * PX;
+  const BW = 22 * PX, BH = 17 * PX;
 
   const JOBS = [
     ["Frontend Engineer", "Remote · $5.2k/mo"], ["Data Analyst", "Dubai · Hybrid"], ["ML Engineer", "London · Remote"],
