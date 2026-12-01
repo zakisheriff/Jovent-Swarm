@@ -16,3 +16,4 @@ __pycache__/
 # local-only agent rule files
 AGENTS.md
 CLAUDE.md
+.claude/
