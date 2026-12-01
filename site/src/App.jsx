@@ -76,7 +76,7 @@ export default function App() {
           <GlassButton variant="glass" size="sm" icon={<GitHubIcon />} href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub" />
         </div>
 
-        <p className="agents">Works best with Antigravity · Claude Code · Codex · Cursor · any coding agent</p>
+        <p className="agents"><span className="agents-best">Works best with Antigravity</span> · Claude Code · Codex · Cursor</p>
       </main>
     </>
   );
