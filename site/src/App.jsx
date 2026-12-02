@@ -30,7 +30,21 @@ export default function App() {
       clearTimeout(t);
       t = setTimeout(() => setFed(false), 380);
     });
-    return () => { stop(); clearTimeout(t); };
+    const onPointerDown = (e) => {
+      if (!e.target.closest?.(".jovent")) setFull(false);
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+      const anchor = sel.anchorNode?.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+      if (!anchor || !anchor.contains?.(e.target)) {
+        sel.removeAllRanges();
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      stop();
+      clearTimeout(t);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, []);
 
   async function copy() {
